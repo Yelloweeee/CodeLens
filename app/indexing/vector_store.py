@@ -40,6 +40,9 @@ class CodeVectorStore:
                 "file_path": chunk["file_path"],
                 "start_line": chunk["start_line"],
                 "end_line": chunk["end_line"],
+                "parent_class": chunk.get("parent_class"),
+                "subchunk_index": chunk.get("subchunk_index"),
+                "total_subchunks": chunk.get("total_subchunks"),
             }
             for chunk in chunks
         ]

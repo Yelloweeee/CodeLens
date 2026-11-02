@@ -71,7 +71,7 @@ def index_repository(repo_url: str) -> dict:
 
     # Step 4: Extract source code from each chunk
     texts = [
-        chunk["code"]
+        chunk["embedding_text"]
         for chunk in all_chunks
     ]
 
