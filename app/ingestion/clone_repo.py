@@ -1,6 +1,8 @@
 from pathlib import Path
 from git import Repo
 
+from app.analysis.repository_index import canonical_repository_id, repository_name_from_url
+
 
 DATA_DIR = Path("data")
 
@@ -14,12 +16,13 @@ def clone_repository(repo_url: str) -> Path:
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-    repo_name = repo_url.rstrip("/").split("/")[-1]
+    repository_id = canonical_repository_id(repo_url)
+    repo_name = repository_name_from_url(repo_url)
+    repo_path = DATA_DIR / repository_id
+    legacy_path = DATA_DIR / repo_name
 
-    if repo_name.endswith(".git"):
-        repo_name = repo_name[:-4]
-
-    repo_path = DATA_DIR / repo_name
+    if not repo_path.exists() and legacy_path.exists():
+        legacy_path.rename(repo_path)
 
     if repo_path.exists():
         raise FileExistsError(

@@ -1,29 +1,188 @@
 
 import os
+import json
+import re
 
 from dotenv import load_dotenv
 from openai import OpenAI
 
 load_dotenv()
 
-API_KEY = os.getenv("OPENROUTER_API_KEY")
 MODEL_NAME = os.getenv(
     "OPENROUTER_MODEL",
     "nvidia/nemotron-3.5-super-vl:free",
 )
 
-if not API_KEY:
-    raise ValueError(
-        "OPENROUTER_API_KEY is missing from your .env file."
+TRUNCATED_FINISH_REASONS = {
+    "length",
+    "max_tokens",
+    "max_output_tokens",
+    "token_limit",
+}
+
+
+class AnswerGenerationError(RuntimeError):
+    pass
+
+
+def _client() -> OpenAI:
+    api_key = os.getenv("OPENROUTER_API_KEY")
+    if not api_key:
+        raise ValueError(
+            "OPENROUTER_API_KEY is missing from your .env file."
+        )
+    return OpenAI(
+        base_url="https://openrouter.ai/api/v1",
+        api_key=api_key,
     )
 
-client = OpenAI(
-    base_url="https://openrouter.ai/api/v1",
-    api_key=API_KEY,
+
+def _history_text(conversation_history: list[dict] | None) -> str:
+    if not conversation_history:
+        return ""
+    parts = []
+    for message in conversation_history[-12:]:
+        role = message.get("role", "")
+        content = str(message.get("content", "")).strip()
+        if role in {"user", "assistant"} and content:
+            parts.append(f"{role.upper()}: {content}")
+    return "\n".join(parts)
+
+
+def rewrite_retrieval_query(
+    question: str,
+    conversation_history: list[dict] | None,
+) -> str:
+    return resolve_retrieval_query(
+        question,
+        conversation_history,
+    )["rewritten_query"]
+
+
+CONTEXT_REFERENCE_RE = re.compile(
+    r"\b(?:this|that|it|those|them|latter|former|previous|"
+    r"second|first|same|above|mentioned|earlier)\b",
+    re.IGNORECASE,
 )
 
 
-def generate_answer(question: str, retrieved_chunks: list[dict]) -> str:
+def resolve_retrieval_query(
+    question: str,
+    conversation_history: list[dict] | None,
+) -> dict:
+    text = question.strip()
+    if not text:
+        return {
+            "rewritten_query": text,
+            "needs_clarification": True,
+            "clarification": "Which repository symbol or file should I explain?",
+        }
+
+    history = _history_text(conversation_history)
+    has_reference = bool(CONTEXT_REFERENCE_RE.search(text))
+    explicit_file_or_symbol = bool(
+        re.search(r"(?:^|[\s`\"'])[^ \n]+(?:\.py|::|\.[A-Za-z_][\w]*)", text)
+        or re.search(r"\b(?:class|function|method|file)\s+[A-Za-z_][\w.]*", text, re.I)
+    )
+
+    if not conversation_history:
+        if has_reference:
+            return {
+                "rewritten_query": text,
+                "needs_clarification": True,
+                "clarification": (
+                    "I need more context to identify what '"
+                    f"{text}' refers to. Please name the file, function or class."
+                ),
+            }
+        return {
+            "rewritten_query": text,
+            "needs_clarification": False,
+            "clarification": "",
+        }
+
+    likely_follow_up = (
+        has_reference
+        or len(text.split()) <= 8
+        or bool(re.search(r"\b(?:why|how|what|which|where|show|explain)\b", text, re.I))
+    )
+
+    if not likely_follow_up or explicit_file_or_symbol:
+        return {
+            "rewritten_query": text,
+            "needs_clarification": False,
+            "clarification": "",
+        }
+
+    prompt = f"""
+Resolve the user's question using recent conversation context.
+
+Rules:
+1. Use only names and facts already present in the conversation history.
+2. Preserve exact function, class and file names.
+3. Do not invent symbols or repository details.
+4. Keep the user's original intent.
+5. If the antecedent is ambiguous or cannot be resolved reliably, do not guess.
+6. Return a JSON object only:
+   {{"standalone_query":"...", "needs_clarification":false, "clarification":""}}
+7. For a clarification, return the original intent in no standalone query and provide a concise clarification question.
+
+Recent conversation:
+{history}
+
+Current question:
+{text}
+"""
+    try:
+        response = _client().chat.completions.create(
+            model=MODEL_NAME,
+            messages=[
+                {"role": "system", "content": "Resolve codebase conversation references for retrieval. Respond only with JSON."},
+                {"role": "user", "content": prompt},
+            ],
+            temperature=0,
+            max_tokens=120,
+        )
+        raw = (response.choices[0].message.content or "").strip()
+        parsed = json.loads(raw)
+        rewritten = str(
+            parsed.get("standalone_query", "")
+        ).strip()
+        needs_clarification = bool(parsed.get("needs_clarification", False))
+        clarification = str(parsed.get("clarification", "")).strip()
+        if needs_clarification:
+            return {
+                "rewritten_query": "",
+                "needs_clarification": True,
+                "clarification": clarification or "Could you identify which file, function or class you mean?",
+            }
+        return {
+            "rewritten_query": rewritten or text,
+            "needs_clarification": False,
+            "clarification": "",
+        }
+    except Exception:
+        if has_reference:
+            return {
+                "rewritten_query": text,
+                "needs_clarification": True,
+                "clarification": (
+                    "Could you identify which file, function or class "
+                    "your reference is pointing to?"
+                ),
+            }
+        return {
+            "rewritten_query": text,
+            "needs_clarification": False,
+            "clarification": "",
+        }
+
+
+def generate_answer(
+    question: str,
+    retrieved_chunks: list[dict],
+    conversation_history: list[dict] | None = None,
+) -> str:
     """
     Generate an answer using code retrieved from ChromaDB.
     """
@@ -52,6 +211,13 @@ def generate_answer(question: str, retrieved_chunks: list[dict]) -> str:
 
     context = "\n\n---\n\n".join(context_parts)
 
+    history = _history_text(conversation_history)
+    history_section = (
+        f"\nRecent conversation context:\n{history}\n"
+        "\nTreat conversation context as conversational context, not source evidence.\n"
+        if history else ""
+    )
+
     prompt = f"""
 You are a helpful codebase assistant.
 
@@ -67,12 +233,13 @@ Instructions:
 
 Retrieved code:
 {context}
+{history_section}
 
 User question:
 {question}
 """
 
-    response = client.chat.completions.create(
+    response = _client().chat.completions.create(
         model=MODEL_NAME,
         messages=[
             {
@@ -91,5 +258,20 @@ User question:
         max_tokens=1500,
     )
 
-    return response.choices[0].message.content or ""
+    if not response.choices:
+        raise AnswerGenerationError("Answer model returned no response choices.")
+
+    choice = response.choices[0]
+    finish_reason = str(getattr(choice, "finish_reason", "") or "").casefold()
+    if finish_reason in TRUNCATED_FINISH_REASONS:
+        raise AnswerGenerationError(
+            "Answer model response was truncated "
+            f"(finish_reason={finish_reason})."
+        )
+
+    answer = choice.message.content
+    if not isinstance(answer, str) or not answer.strip():
+        raise AnswerGenerationError("Answer model returned an empty response.")
+
+    return answer
 
