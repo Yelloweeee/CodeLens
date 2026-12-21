@@ -1,13 +1,12 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import dagre from "dagre";
 import ReactFlow, {
   Background,
   Controls,
-  MiniMap,
-  useNodesState,
-  useEdgesState,
   MarkerType,
+  PanOnScrollMode,
 } from "reactflow";
 import {
   AlertCircle,
@@ -18,7 +17,6 @@ import {
   FolderGit2,
   GitBranch,
   Loader2,
-  Menu,
   Network,
   Pencil,
   Plus,
@@ -31,26 +29,35 @@ import {
 import { apiRequest } from "./services/api.js";
 
 const SUGGESTIONS = [
-  "How is this repository structured?",
+  "How is the repository structured?",
   "What is the main entry point?",
   "Explain the core components.",
   "How do the main functions interact?",
 ];
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const DEFAULT_ANSWER_DEPTH = 2;
+const MAX_ANSWER_DEPTH = 5;
+const GRAPH_NODE_WIDTH = 220;
+const GRAPH_SCROLL_PADDING = 32;
+
+function normalizeAnswerDepth(value) {
+  const depth = Number(value || DEFAULT_ANSWER_DEPTH);
+  return Math.min(MAX_ANSWER_DEPTH, Math.max(1, Math.trunc(depth)));
+}
 
 function layoutGraph(nodes, edges) {
   const graph = new dagre.graphlib.Graph();
   graph.setDefaultEdgeLabel(() => ({}));
   graph.setGraph({ rankdir: "TB", nodesep: 60, ranksep: 90 });
-  nodes.forEach((node) => graph.setNode(node.id, { width: 220, height: 58 }));
+  nodes.forEach((node) => graph.setNode(node.id, { width: GRAPH_NODE_WIDTH, height: 58 }));
   edges.forEach((edge) => graph.setEdge(edge.source, edge.target));
   dagre.layout(graph);
   return nodes.map((node) => {
     const position = graph.node(node.id);
     return {
       ...node,
-      position: { x: position.x - 110, y: position.y - 29 },
+      position: { x: position.x - GRAPH_NODE_WIDTH / 2, y: position.y - 29 },
       targetPosition: "top",
       sourcePosition: "bottom",
     };
@@ -75,6 +82,10 @@ function MarkdownCode({ children, className, ...props }) {
   );
 }
 
+function MarkdownTable({ node, ...props }) {
+  return <div className="markdown-table"><table {...props} /></div>;
+}
+
 export default function App() {
   const [repositories, setRepositories] = useState([]);
   const [repositoryId, setRepositoryId] = useState("");
@@ -85,7 +96,6 @@ export default function App() {
   const [question, setQuestion] = useState("");
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState("");
-  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activeView, setActiveView] = useState("chat");
   const [showRepository, setShowRepository] = useState(false);
   const [repositoryUrl, setRepositoryUrl] = useState("");
@@ -94,13 +104,14 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [mode, setMode] = useState("graph");
   const [topK, setTopK] = useState(5);
-  const [depth, setDepth] = useState(2);
+  const [answerDepth, setAnswerDepth] = useState(String(DEFAULT_ANSWER_DEPTH));
   const [symbolQuery, setSymbolQuery] = useState("");
   const [symbols, setSymbols] = useState([]);
   const [symbolLoading, setSymbolLoading] = useState(false);
-  const [selectedSymbol, setSelectedSymbol] = useState("");
-  const [nodes, setNodes, onNodesChange] = useNodesState([]);
-  const [edges, setEdges, onEdgesChange] = useEdgesState([]);
+  const [showGraph, setShowGraph] = useState(false);
+  const [graphSymbol, setGraphSymbol] = useState("");
+  const [nodes, setNodes] = useState([]);
+  const [edges, setEdges] = useState([]);
   const [graphLoading, setGraphLoading] = useState(false);
   const [graphNotice, setGraphNotice] = useState("");
   const [expandedSources, setExpandedSources] = useState({});
@@ -108,9 +119,21 @@ export default function App() {
   const pollActive = useRef(true);
   const repositoryIdRef = useRef("");
   const conversationIdRef = useRef("");
+  const graphRequest = useRef(null);
 
   const chatKey = `${repositoryId}:${conversationId || "standalone"}`;
   const messages = chatByKey[chatKey] || [];
+  const graphScrollExtent = useMemo(() => {
+    if (!nodes.length) return undefined;
+
+    let left = Infinity;
+    let right = -Infinity;
+    for (const { position } of nodes) {
+      left = Math.min(left, position.x);
+      right = Math.max(right, position.x + GRAPH_NODE_WIDTH);
+    }
+    return [[left - GRAPH_SCROLL_PADDING, -Infinity], [right + GRAPH_SCROLL_PADDING, Infinity]];
+  }, [nodes]);
 
   useEffect(() => {
     repositoryIdRef.current = repositoryId;
@@ -167,15 +190,16 @@ export default function App() {
     const data = await apiRequest("/repositories");
     const items = data.repositories || [];
     setRepositories(items);
-    const selected = preferredId
-      ? items.find((item) => item.repository_id === preferredId) || items[0]
-      : items[0];
-    if (selected) {
-      setRepositoryId(selected.repository_id);
-      repositoryIdRef.current = selected.repository_id;
-      setRepositoryName(selected.name);
-      await loadConversations(selected.repository_id);
+    const selectedId = preferredId || repositoryIdRef.current;
+    const selected = items.find((item) => item.repository_id === selectedId) || items[0];
+    if ((selected?.repository_id || "") !== repositoryIdRef.current) {
+      await selectRepository(selected || { repository_id: "", name: "" });
     }
+  }
+
+  function openRepositoryPicker() {
+    setShowRepository(true);
+    loadRepositories().catch((err) => setError(err.message));
   }
 
   useEffect(() => {
@@ -199,8 +223,6 @@ export default function App() {
     setActiveView("chat");
     setError("");
     setSymbols([]);
-    setNodes([]);
-    setEdges([]);
     setExpandedSources({});
     await loadConversations(item.repository_id);
   }
@@ -362,7 +384,7 @@ export default function App() {
             question: text,
             mode,
             top_k: Number(topK),
-            depth: Math.min(5, Math.max(1, Number(depth) || 2)),
+            depth: mode === "graph" ? normalizeAnswerDepth(answerDepth) : undefined,
             conversation_id: originalConv,
           }),
         }
@@ -413,33 +435,36 @@ export default function App() {
 
   async function loadGraph(symbol) {
     if (!repositoryId) return;
-    setActiveView("graph");
-    setSelectedSymbol(symbol || "");
+    graphRequest.current?.abort();
+    const request = new AbortController();
+    graphRequest.current = request;
+    setShowGraph(true);
+    setGraphSymbol(symbol || "");
     setGraphLoading(true);
     setGraphNotice("");
     setNodes([]);
     setEdges([]);
     try {
-      const suffix = symbol
-        ? `?symbol=${encodeURIComponent(symbol)}&depth=${Math.min(5, Math.max(1, depth))}`
-        : `?depth=${Math.min(5, Math.max(1, depth))}`;
+      const suffix = symbol ? `?symbol=${encodeURIComponent(symbol)}` : "";
       const data = await apiRequest(
-        `/repositories/${encodeURIComponent(repositoryId)}/graph${suffix}`
+        `/repositories/${encodeURIComponent(repositoryId)}/graph${suffix}`,
+        { signal: request.signal }
       );
+      if (request.signal.aborted) return;
       const nodeIds = new Set(data.nodes.map((node) => node.symbol_id));
       const flowNodes = data.nodes.map((node) => ({
         id: node.symbol_id,
         position: { x: 0, y: 0 },
         data: {
           label: (
-            <div className="graph-node-label" title={node.qualified_name}>
+            <div className="graph-node-label">
               <Code2 size={14} />
               <span>{node.symbol_name || node.qualified_name}</span>
             </div>
           ),
         },
         style: {
-          width: 220,
+          width: GRAPH_NODE_WIDTH,
           minHeight: 58,
           background: node.symbol_id === data.selected_symbol_id ? "#1f2937" : "#111827",
           color: "#e5e7eb",
@@ -468,63 +493,113 @@ export default function App() {
       if (!flowNodes.length) setGraphNotice("No symbols matched this graph view.");
       else if (!flowEdges.length) setGraphNotice("No resolved call relationships were found.");
     } catch (err) {
-      setGraphNotice(err.message);
-      setError(err.message);
+      if (!request.signal.aborted) setGraphNotice(err.message);
     } finally {
-      setGraphLoading(false);
+      if (graphRequest.current === request) {
+        graphRequest.current = null;
+        setGraphLoading(false);
+      }
     }
   }
 
+  function closeGraph() {
+    graphRequest.current?.abort();
+    setShowGraph(false);
+  }
+
+  if (showGraph) {
+    return (
+      <main className="graph-view" aria-labelledby="call-graph-title">
+        <header className="graph-header">
+          <div className="graph-heading">
+            <h1 id="call-graph-title">Call graph</h1>
+            {graphSymbol ? <code>{graphSymbol}</code> : <span>{repositoryName}</span>}
+          </div>
+          <button type="button" className="icon-button graph-close" aria-label="Close call graph" onClick={closeGraph}>
+            <X size={18} />
+          </button>
+        </header>
+        {nodes.length > 0 && (
+          <ReactFlow
+            className="graph-canvas"
+            nodes={nodes}
+            edges={edges}
+            fitView
+            fitViewOptions={{ padding: 0.2 }}
+            minZoom={0.01}
+            maxZoom={2}
+            proOptions={{ hideAttribution: true }}
+            nodesDraggable={false}
+            nodesConnectable={false}
+            nodesFocusable={false}
+            edgesFocusable={false}
+            elementsSelectable={false}
+            panOnDrag={false}
+            panOnScroll
+            panOnScrollMode={PanOnScrollMode.Horizontal}
+            translateExtent={graphScrollExtent}
+            panActivationKeyCode={null}
+            zoomOnScroll={false}
+            zoomOnPinch={false}
+            zoomOnDoubleClick={false}
+            zoomActivationKeyCode={null}
+            disableKeyboardA11y
+          >
+            <Background color="#334155" gap={24} size={1} />
+            <Controls showFitView={false} showInteractive={false} />
+          </ReactFlow>
+        )}
+        {(graphLoading || graphNotice) && (
+          <p className="graph-notice" role="status">{graphLoading ? "Constructing call graph…" : graphNotice}</p>
+        )}
+      </main>
+    );
+  }
+
   return (
-    <div className={`app-shell ${sidebarOpen ? "" : "sidebar-collapsed"}`}>
-      {sidebarOpen && (
-        <aside className="sidebar">
-          <div className="brand-row">
-            <div className="brand"><Code2 size={19} /><strong>CodeLens</strong></div>
-            <button className="icon-button" onClick={() => setSidebarOpen(false)} aria-label="Collapse sidebar"><Menu size={17} /></button>
-          </div>
-          <button className="new-chat" onClick={createConversation} disabled={!repositoryId}><Plus size={16} />New chat</button>
-          <div className="sidebar-section">
-            <div className="section-label">Repository</div>
-            <button className="repository-select" onClick={() => setShowRepository(true)}>
-              <FolderGit2 size={16} /><span>{repositoryName || "Select repository"}</span><ChevronDown size={14} />
-            </button>
-            <button className="text-button" onClick={() => setShowRepository(true)}><Plus size={14} />Add repository</button>
-          </div>
-          <div className="sidebar-section conversations">
-            <div className="section-label">Chats</div>
-            {conversations.map((item) => (
-              <div className={`conversation-row ${item.conversation_id === conversationId ? "active" : ""}`} key={item.conversation_id}>
-                <button
-                  className="conversation-name"
-                  onClick={() => {
-                    setConversationId(item.conversation_id);
-                    conversationIdRef.current = item.conversation_id;
-                    setActiveView("chat");
-                    loadConversationMessages(repositoryId, item.conversation_id);
-                  }}
-                >
-                  {item.title || "New conversation"}
-                </button>
-                <button className="row-action" onClick={() => renameConversation(item)} aria-label="Rename"><Pencil size={13} /></button>
-                <button className="row-action" onClick={() => deleteConversation(item)} aria-label="Delete"><Trash2 size={13} /></button>
-              </div>
-            ))}
-            {repositoryId && conversations.length === 0 && <p className="empty-sidebar">No chats yet</p>}
-          </div>
-          <div className="sidebar-section explore">
-            <div className="section-label">Explore</div>
-            <button className={activeView === "symbols" ? "nav-item active" : "nav-item"} onClick={() => setActiveView("symbols")}><Search size={15} />Symbol explorer</button>
-            <button className={activeView === "graph" ? "nav-item active" : "nav-item"} onClick={() => setActiveView("graph")}><Network size={15} />Call graph</button>
-          </div>
-          <button className="settings-button" onClick={() => setShowSettings(true)}><Settings size={16} />Settings</button>
-        </aside>
-      )}
+    <div className="app-shell">
+      <aside className="sidebar">
+        <div className="brand"><Code2 size={19} /><strong>CodeLens</strong></div>
+        <button className="new-chat" onClick={createConversation} disabled={!repositoryId}><Plus size={16} />New chat</button>
+        <div className="sidebar-section">
+          <div className="section-label">Repository</div>
+          <button className="repository-select" onClick={openRepositoryPicker}>
+            <FolderGit2 size={16} /><span>{repositoryName || "Select repository"}</span><ChevronDown size={14} />
+          </button>
+          <button className="text-button" onClick={openRepositoryPicker}><Plus size={14} />Add repository</button>
+        </div>
+        <div className="sidebar-section conversations">
+          <div className="section-label">Chats</div>
+          {conversations.map((item) => (
+            <div className={`conversation-row ${item.conversation_id === conversationId ? "active" : ""}`} key={item.conversation_id}>
+              <button
+                className="conversation-name"
+                onClick={() => {
+                  setConversationId(item.conversation_id);
+                  conversationIdRef.current = item.conversation_id;
+                  setActiveView("chat");
+                  loadConversationMessages(repositoryId, item.conversation_id);
+                }}
+              >
+                {item.title || "New conversation"}
+              </button>
+              <button className="row-action" onClick={() => renameConversation(item)} aria-label="Rename"><Pencil size={13} /></button>
+              <button className="row-action" onClick={() => deleteConversation(item)} aria-label="Delete"><Trash2 size={13} /></button>
+            </div>
+          ))}
+          {repositoryId && conversations.length === 0 && <p className="empty-sidebar">No chats yet</p>}
+        </div>
+        <div className="sidebar-section explore">
+          <div className="section-label">Explore</div>
+          <button className={activeView === "symbols" ? "nav-item active" : "nav-item"} onClick={() => setActiveView("symbols")}><Search size={15} />Symbol explorer</button>
+          <button className="nav-item" onClick={() => loadGraph()} disabled={!repositoryId}><Network size={15} />Call graph</button>
+        </div>
+        <button className="settings-button" onClick={() => setShowSettings(true)}><Settings size={16} />Settings</button>
+      </aside>
 
       <main className="main-area">
-        {!sidebarOpen && <button className="open-sidebar icon-button" onClick={() => setSidebarOpen(true)}><Menu size={18} /></button>}
         <header className="main-header">
-          <div><strong>{repositoryName || "CodeLens"}</strong>{activeView === "symbols" && <span> / Symbol explorer</span>} {activeView === "graph" && <span> / Call graph</span>}</div>
+          <div><strong>{repositoryName || "CodeLens"}</strong>{activeView === "symbols" && <span> / Symbol explorer</span>}</div>
           <button className="icon-button" onClick={() => setShowSettings(true)} aria-label="Settings"><Settings size={17} /></button>
         </header>
         {error && <div className="error-banner"><AlertCircle size={15} /><span>{error}</span><button onClick={() => setError("")}>Dismiss</button></div>}
@@ -551,7 +626,9 @@ export default function App() {
                       <div className="user-message">{message.content}</div>
                     ) : (
                       <div className="assistant-message">
-                        <ReactMarkdown components={{ code: MarkdownCode }}>{message.content}</ReactMarkdown>
+                        <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ code: MarkdownCode, table: MarkdownTable }}>
+                          {message.content}
+                        </ReactMarkdown>
                         {message.references?.length > 0 && (
                           <div className="sources">
                             <button onClick={() => setExpandedSources((previous) => ({ ...previous, [index]: !previous[index] }))}>
@@ -625,22 +702,6 @@ export default function App() {
           </div>
         )}
 
-        {activeView === "graph" && (
-          <div className="graph-view">
-            <div className="graph-header">
-              <div><h1>Call graph</h1>{selectedSymbol && <code>{selectedSymbol}</code>}</div>
-              <button onClick={() => loadGraph(selectedSymbol)}>{graphLoading ? <Loader2 size={15} className="spinner" /> : "Refresh"}</button>
-            </div>
-            {graphNotice && <div className="graph-notice">{graphNotice}</div>}
-            <div className="graph-canvas">
-              {nodes.length > 0 ? (
-                <ReactFlow nodes={nodes} edges={edges} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} nodesConnectable={false} fitView fitViewOptions={{ padding: 0.2 }} minZoom={0.1} maxZoom={2}>
-                  <Background color="#334155" gap={24} size={1} /><Controls /><MiniMap nodeColor="#4b5563" maskColor="rgba(0,0,0,0.55)" style={{ background: "#111827" }} />
-                </ReactFlow>
-              ) : <div className="empty-view">{graphLoading ? "Constructing call graph…" : "Select a symbol or load the repository graph."}</div>}
-            </div>
-          </div>
-        )}
       </main>
 
       {showRepository && (
@@ -676,8 +737,17 @@ export default function App() {
             </div>
             <label htmlFor="top-k">Top-k</label>
             <input id="top-k" type="number" min={1} max={50} value={topK} onChange={(event) => setTopK(Math.min(50, Math.max(1, Number(event.target.value) || 1)))} />
-            <label htmlFor="depth">Graph depth</label>
-            <input id="depth" type="number" min={1} max={5} disabled={mode !== "graph"} value={depth} onChange={(event) => setDepth(Math.min(5, Math.max(1, Number(event.target.value) || 1)))} />
+            <label htmlFor="answer-depth">Answer retrieval depth</label>
+            <input
+              id="answer-depth"
+              type="number"
+              min={1}
+              max={MAX_ANSWER_DEPTH}
+              disabled={mode !== "graph"}
+              value={answerDepth}
+              onChange={(event) => setAnswerDepth(event.target.value)}
+              onBlur={(event) => setAnswerDepth(String(normalizeAnswerDepth(event.target.value)))}
+            />
             <button className="save-settings" onClick={() => setShowSettings(false)}>Done</button>
           </div>
         </div>

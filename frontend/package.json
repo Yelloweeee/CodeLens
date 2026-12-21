@@ -15,6 +15,7 @@
     "react-dom": "latest",
     "react-markdown": "^10.1.0",
     "reactflow": "latest",
+    "remark-gfm": "^4.0.1",
     "vite": "latest"
   }
 }

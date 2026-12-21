@@ -1,0 +1,125 @@
+<section id="codelens-flowchart" aria-labelledby="codelens-flowchart-title">
+  <style>
+    #codelens-flowchart {
+      color: var(--foreground);
+      font-size: var(--font-size-base, 14px);
+      line-height: 1.4;
+      padding: 1rem;
+    }
+    #codelens-flowchart h2 {
+      font-size: 1.45em;
+      margin: 0 0 .8rem;
+      padding-inline-end: 90px;
+    }
+    #codelens-flowchart h3 {
+      color: var(--foreground);
+      font-size: 1.05em;
+      margin: 0 0 .55rem;
+    }
+    #codelens-flowchart .stage {
+      --route: var(--viz-series-1, var(--blue));
+      margin-block: 1rem;
+      padding: .8rem;
+      border: 1px solid var(--border);
+      border-inline-start: 4px solid var(--route);
+      border-radius: 10px;
+    }
+    #codelens-flowchart .questions { --route: var(--viz-series-2, var(--orange)); }
+    #codelens-flowchart .explore { --route: var(--viz-series-3, var(--green)); }
+    #codelens-flowchart .evaluation { --route: var(--viz-series-4, var(--purple)); }
+    #codelens-flowchart .node {
+      padding: .45rem .6rem;
+      border: 1px solid color-mix(in srgb, var(--route, var(--primary)) 48%, var(--border));
+      border-radius: 7px;
+      background: color-mix(in srgb, var(--route, var(--primary)) 9%, var(--background));
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    #codelens-flowchart .node strong { display: block; }
+    #codelens-flowchart .arrow {
+      text-align: center;
+      color: var(--route, var(--primary));
+      font-size: 1.2em;
+      line-height: 1.2;
+      font-weight: 650;
+    }
+    #codelens-flowchart .branches {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+      gap: .45rem;
+      align-items: stretch;
+    }
+    #codelens-flowchart .branch {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      text-align: center;
+      min-width: 0;
+    }
+    #codelens-flowchart .branch-label {
+      margin-block: .15rem;
+      font-weight: 600;
+    }
+    #codelens-flowchart .branch-label::before { content: "↓ "; color: var(--route); }
+    #codelens-flowchart .note {
+      margin: .45rem 0 0;
+      font-size: .9em;
+    }
+  </style>
+  <h2 id="codelens-flowchart-title">CodeLens system flowchart</h2>
+  <div class="node"><strong>Entry points</strong>React web app → FastAPI backend · Python CLI → shared Python modules</div>
+
+  <section class="stage" aria-labelledby="codelens-index-heading">
+    <h3 id="codelens-index-heading">1. Index a repository</h3>
+    <div class="node">Public GitHub URL → clone or reuse local checkout → find Python files</div>
+    <div class="arrow" aria-hidden="true">↓</div>
+    <div class="node">Parse the Python abstract syntax tree (AST) → create code chunks with file and line metadata</div>
+    <div class="arrow" aria-hidden="true">↓</div>
+    <div class="node"><strong>Vector index</strong>Jina embeds code chunks → ChromaDB stores embeddings and chunks</div>
+    <div class="arrow" aria-hidden="true">↓</div>
+    <div class="node"><strong>Structural analysis</strong>Extract symbols → save the symbol index and BM25 keyword data → resolve and save the static call graph</div>
+    <div class="arrow" aria-hidden="true">↓</div>
+    <div class="node">Update repository manifest → repository available for search and exploration</div>
+    <p class="note">If structural analysis fails, the vector index is still available.</p>
+  </section>
+
+  <section class="stage questions" aria-labelledby="codelens-qa-heading">
+    <h3 id="codelens-qa-heading">2. Answer a question</h3>
+    <div class="node">Select an indexed repository → enter a question → load recent chat history when available</div>
+    <div class="arrow" aria-hidden="true">↓</div>
+    <div class="node"><strong>Resolve the search query</strong>Rewrite a follow-up when needed, or ask for clarification if the reference is unclear</div>
+    <div class="branches" aria-label="Retrieval paths after the question is clear">
+      <div class="branch">
+        <div class="branch-label">Vector</div>
+        <div class="node">Jina embeds the query → ChromaDB finds semantically similar chunks</div>
+      </div>
+      <div class="branch">
+        <div class="branch-label">Hybrid</div>
+        <div class="node">Combine vector results with BM25 keyword matches and boost exact symbols</div>
+      </div>
+      <div class="branch">
+        <div class="branch-label">Graph</div>
+        <div class="node">Start with hybrid results → traverse nearby calls → add relevant chunks</div>
+      </div>
+    </div>
+    <div class="arrow" aria-hidden="true">↓</div>
+    <div class="node">Select and deduplicate chunks within the context limit</div>
+    <div class="arrow" aria-hidden="true">↓</div>
+    <div class="node">Send the question, code context, and available history to the model via OpenRouter</div>
+    <div class="arrow" aria-hidden="true">↓</div>
+    <div class="node">Return the answer and source file and line references → save the turn when using a chat</div>
+  </section>
+
+  <section class="stage explore" aria-labelledby="codelens-explore-heading">
+    <h3 id="codelens-explore-heading">3. Explore the code</h3>
+    <div class="node">Search in Symbol explorer or open a graph from an answer’s source reference</div>
+    <div class="arrow" aria-hidden="true">↓</div>
+    <div class="node">Look up functions and classes in the symbol index → read resolved relationships from the static call graph</div>
+    <div class="arrow" aria-hidden="true">↓</div>
+    <div class="node">Inspect call relationships in the web graph, or query callers, callees, paths, and impact through the API or CLI</div>
+  </section>
+
+  <section class="stage evaluation" aria-labelledby="codelens-evaluation-heading">
+    <h3 id="codelens-evaluation-heading">Offline evaluation</h3>
+    <div class="node">Run benchmark questions in all three modes → compare retrieved sources and judge answer correctness → write evaluation reports</div>
+  </section>
+</section>

@@ -202,7 +202,15 @@ def index_repository_endpoint(request: IndexRequest) -> dict:
 
 @app.get("/repositories")
 def repositories() -> dict:
-    return {"repositories": load_registry()["repositories"]}
+    data_dir = Path("data")
+    records = load_registry()["repositories"]
+    return {
+        "repositories": [
+            record for record in records
+            if (data_dir / record["repository_id"]).is_dir()
+            or (data_dir / record["name"]).is_dir()
+        ],
+    }
 
 
 @app.post("/repositories/{repository}/conversations")
