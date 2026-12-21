@@ -1,31 +1,24 @@
-# from app.ingestion.index_repository import index_repository
+from app.indexing.vector_store import CodeVectorStore
 
+store = CodeVectorStore("flask")
 
-# result = index_repository(
-#     "https://github.com/pallets/flask"
-# )
-
-# print(result)
-
-from app.retrieval.search import CodeRetriever
-
-
-retriever = CodeRetriever("flask")
-
-results = retriever.retrieve(
-    "How does the application handle HTTP requests?",
-    top_k=5,
+results = store.collection.get(
+    include=["metadatas", "documents"]
 )
 
-for result in results:
-    metadata = result["metadata"]
-
-    print("\nFile:", metadata["file_path"])
-    print(
-        "Lines:",
-        metadata["start_line"],
-        "-",
-        metadata["end_line"],
-    )
-    print("Distance:", result["distance"])
-    print(result["code"][:500])
+for metadata, document in zip(
+    results["metadatas"],
+    results["documents"]
+):
+    if "auth.py" in metadata.get("file_path", ""):
+        print("\n-----------------------------")
+        print("Name:", metadata["name"])
+        print("Type:", metadata["type"])
+        print("File:", metadata["file_path"])
+        print(
+            "Lines:",
+            metadata["start_line"],
+            "-",
+            metadata["end_line"]
+        )
+        print("Code:\n", document)

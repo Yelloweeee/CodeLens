@@ -1,0 +1,10 @@
+scope,repository,mode,completed,failed,judged,judge_failures,precision_at_5,recall_at_5,answer_correctness,average_response_time_seconds,response_time_count
+overall,all repositories,vector,20,0,20,0,0.29,0.7758333333333333,4.5,18.839197358337213,12
+overall,all repositories,hybrid,20,0,20,0,0.26,0.7308333333333333,4.55,20.59101717500016,12
+overall,all repositories,graph,20,0,20,0,0.27,0.7558333333333334,4.4,17.029705472724427,11
+repository,Web-Scraping-API,vector,10,0,10,0,0.3,1.0,5.0,6.46643355001288,2
+repository,Web-Scraping-API,hybrid,10,0,10,0,0.26,0.9166666666666666,4.7,7.118018800014397,2
+repository,Web-Scraping-API,graph,10,0,10,0,0.28,0.9666666666666666,4.9,9.877624299988383,1
+repository,flask,vector,10,0,10,0,0.27999999999999997,0.5516666666666666,4.0,21.313750120002076,10
+repository,flask,hybrid,10,0,10,0,0.26,0.545,4.4,23.285616849997314,10
+repository,flask,graph,10,0,10,0,0.26,0.545,3.9,17.74491358999803,10

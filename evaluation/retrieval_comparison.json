@@ -1,0 +1,6160 @@
+{
+  "metadata": {
+    "dataset_questions": 20,
+    "final_top_k": 5,
+    "context_limit_code_characters": 12000,
+    "context_budget_counts": "code only; metadata and formatting excluded",
+    "graph_keyword_candidate_pool": 100,
+    "answer_generation": false,
+    "baseline_file": "evaluation\\results.json",
+    "ground_truth_modified": false
+  },
+  "aggregate": {
+    "baseline": {
+      "vector": {
+        "precision_at_5": 0.29,
+        "recall_at_5": 0.7758333333333333,
+        "questions": 20
+      },
+      "hybrid": {
+        "precision_at_5": 0.26,
+        "recall_at_5": 0.7308333333333333,
+        "questions": 20
+      },
+      "graph": {
+        "precision_at_5": 0.27,
+        "recall_at_5": 0.7558333333333334,
+        "questions": 20
+      }
+    },
+    "rerun": {
+      "vector": {
+        "precision_at_5": 0.29,
+        "recall_at_5": 0.7758333333333333,
+        "questions": 20
+      },
+      "hybrid": {
+        "precision_at_5": 0.29,
+        "recall_at_5": 0.8,
+        "questions": 20
+      },
+      "graph_no_reserve": {
+        "precision_at_5": 0.29,
+        "recall_at_5": 0.8,
+        "questions": 20
+      },
+      "graph_reserved": {
+        "precision_at_5": 0.3,
+        "recall_at_5": 0.8183333333333334,
+        "questions": 20
+      }
+    }
+  },
+  "by_repository": {
+    "Web-Scraping-API": {
+      "baseline": {
+        "vector": {
+          "precision_at_5": 0.3,
+          "recall_at_5": 1.0,
+          "questions": 10
+        },
+        "hybrid": {
+          "precision_at_5": 0.26,
+          "recall_at_5": 0.9166666666666666,
+          "questions": 10
+        },
+        "graph": {
+          "precision_at_5": 0.28,
+          "recall_at_5": 0.9666666666666666,
+          "questions": 10
+        }
+      },
+      "rerun": {
+        "vector": {
+          "precision_at_5": 0.3,
+          "recall_at_5": 1.0,
+          "questions": 10
+        },
+        "hybrid": {
+          "precision_at_5": 0.3,
+          "recall_at_5": 1.0,
+          "questions": 10
+        },
+        "graph_no_reserve": {
+          "precision_at_5": 0.3,
+          "recall_at_5": 1.0,
+          "questions": 10
+        },
+        "graph_reserved": {
+          "precision_at_5": 0.3,
+          "recall_at_5": 1.0,
+          "questions": 10
+        }
+      }
+    },
+    "flask": {
+      "baseline": {
+        "vector": {
+          "precision_at_5": 0.27999999999999997,
+          "recall_at_5": 0.5516666666666666,
+          "questions": 10
+        },
+        "hybrid": {
+          "precision_at_5": 0.26,
+          "recall_at_5": 0.545,
+          "questions": 10
+        },
+        "graph": {
+          "precision_at_5": 0.26,
+          "recall_at_5": 0.545,
+          "questions": 10
+        }
+      },
+      "rerun": {
+        "vector": {
+          "precision_at_5": 0.27999999999999997,
+          "recall_at_5": 0.5516666666666666,
+          "questions": 10
+        },
+        "hybrid": {
+          "precision_at_5": 0.28,
+          "recall_at_5": 0.6,
+          "questions": 10
+        },
+        "graph_no_reserve": {
+          "precision_at_5": 0.28,
+          "recall_at_5": 0.6,
+          "questions": 10
+        },
+        "graph_reserved": {
+          "precision_at_5": 0.3,
+          "recall_at_5": 0.6366666666666666,
+          "questions": 10
+        }
+      }
+    }
+  },
+  "questions": [
+    {
+      "question_id": "FL-01",
+      "repository_name": "flask",
+      "question": "What is Flask's WSGI request lifecycle, including the exception path and guaranteed cleanup?",
+      "baseline": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.5
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.5
+        },
+        "graph": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.5
+        }
+      },
+      "runs": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.5,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_586",
+              "metadata": {
+                "name": "Flask.wsgi_app",
+                "file_path": "src/flask/app.py",
+                "end_line": 1616,
+                "type": "method",
+                "parent_class": "Flask",
+                "start_line": 1566,
+                "subchunk_index": 0,
+                "total_subchunks": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_587",
+              "metadata": {
+                "file_path": "src/flask/app.py",
+                "start_line": 1618,
+                "parent_class": "Flask",
+                "total_subchunks": 1,
+                "type": "method",
+                "subchunk_index": 0,
+                "name": "Flask.__call__",
+                "end_line": 1625
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_529",
+              "metadata": {
+                "file_path": "src/flask/app.py",
+                "end_line": 54,
+                "type": "imports",
+                "name": "<imports>",
+                "start_line": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_77",
+              "metadata": {
+                "start_line": 710,
+                "name": "test_request_processing",
+                "file_path": "tests/test_basic.py",
+                "end_line": 732,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_596",
+              "metadata": {
+                "file_path": "src/flask/cli.py",
+                "start_line": 27,
+                "type": "module_level",
+                "end_line": 34,
+                "name": "<module>"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.5,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_586",
+              "metadata": {
+                "parent_class": "Flask",
+                "name": "Flask.wsgi_app",
+                "end_line": 1616,
+                "subchunk_index": 0,
+                "start_line": 1566,
+                "total_subchunks": 1,
+                "file_path": "src/flask/app.py",
+                "type": "method"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_27",
+              "metadata": {
+                "file_path": "tests/test_appctx.py",
+                "name": "test_app_tearing_down_with_unhandled_exception",
+                "end_line": 134,
+                "start_line": 114,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_587",
+              "metadata": {
+                "file_path": "src/flask/app.py",
+                "start_line": 1618,
+                "subchunk_index": 0,
+                "total_subchunks": 1,
+                "name": "Flask.__call__",
+                "type": "method",
+                "parent_class": "Flask",
+                "end_line": 1625
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_529",
+              "metadata": {
+                "end_line": 54,
+                "name": "<imports>",
+                "file_path": "src/flask/app.py",
+                "type": "imports",
+                "start_line": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_26",
+              "metadata": {
+                "file_path": "tests/test_appctx.py",
+                "start_line": 91,
+                "end_line": 111,
+                "type": "function",
+                "name": "test_app_tearing_down_with_handled_exception_by_app_handler"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_no_reserve": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.5,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_586",
+              "metadata": {
+                "start_line": 1566,
+                "end_line": 1616,
+                "name": "Flask.wsgi_app",
+                "subchunk_index": 0,
+                "type": "method",
+                "parent_class": "Flask",
+                "total_subchunks": 1,
+                "file_path": "src/flask/app.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_27",
+              "metadata": {
+                "file_path": "tests/test_appctx.py",
+                "name": "test_app_tearing_down_with_unhandled_exception",
+                "end_line": 134,
+                "start_line": 114,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_587",
+              "metadata": {
+                "parent_class": "Flask",
+                "type": "method",
+                "subchunk_index": 0,
+                "name": "Flask.__call__",
+                "total_subchunks": 1,
+                "file_path": "src/flask/app.py",
+                "end_line": 1625,
+                "start_line": 1618
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_529",
+              "metadata": {
+                "start_line": 1,
+                "end_line": 54,
+                "type": "imports",
+                "name": "<imports>",
+                "file_path": "src/flask/app.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_26",
+              "metadata": {
+                "file_path": "tests/test_appctx.py",
+                "start_line": 91,
+                "end_line": 111,
+                "type": "function",
+                "name": "test_app_tearing_down_with_handled_exception_by_app_handler"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_reserved": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_586",
+              "metadata": {
+                "file_path": "src/flask/app.py",
+                "name": "Flask.wsgi_app",
+                "end_line": 1616,
+                "total_subchunks": 1,
+                "start_line": 1566,
+                "type": "method",
+                "parent_class": "Flask",
+                "subchunk_index": 0
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_27",
+              "metadata": {
+                "file_path": "tests/test_appctx.py",
+                "name": "test_app_tearing_down_with_unhandled_exception",
+                "end_line": 134,
+                "start_line": 114,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_587",
+              "metadata": {
+                "end_line": 1625,
+                "name": "Flask.__call__",
+                "total_subchunks": 1,
+                "start_line": 1618,
+                "subchunk_index": 0,
+                "file_path": "src/flask/app.py",
+                "type": "method",
+                "parent_class": "Flask"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_529",
+              "metadata": {
+                "end_line": 54,
+                "type": "imports",
+                "name": "<imports>",
+                "start_line": 1,
+                "file_path": "src/flask/app.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_565",
+              "metadata": {
+                "name": "Flask.full_dispatch_request",
+                "type": "method",
+                "subchunk_index": 0,
+                "total_subchunks": 1,
+                "parent_class": "Flask",
+                "end_line": 1019,
+                "start_line": 992,
+                "file_path": "src/flask/app.py"
+              },
+              "graph_expanded": true,
+              "graph_distance": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "question_id": "FL-02",
+      "repository_name": "flask",
+      "question": "When does Flask match a URL and invoke a view, and how is automatic OPTIONS handled?",
+      "baseline": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.5
+        },
+        "hybrid": {
+          "precision_at_5": 0.0,
+          "recall_at_5": 0.0
+        },
+        "graph": {
+          "precision_at_5": 0.0,
+          "recall_at_5": 0.0
+        }
+      },
+      "runs": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.5,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_48",
+              "metadata": {
+                "file_path": "tests/test_basic.py",
+                "name": "test_options_work",
+                "type": "function",
+                "end_line": 40,
+                "start_line": 33
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_694",
+              "metadata": {
+                "parent_class": "AppContext",
+                "end_line": 414,
+                "file_path": "src/flask/ctx.py",
+                "type": "method",
+                "start_line": 405,
+                "name": "AppContext.match_request"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_58",
+              "metadata": {
+                "subchunk_index": 0,
+                "file_path": "tests/test_basic.py",
+                "end_line": 193,
+                "name": "test_url_mapping",
+                "start_line": 160,
+                "total_subchunks": 1,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_844",
+              "metadata": {
+                "type": "method",
+                "parent_class": "Request",
+                "end_line": 159,
+                "file_path": "src/flask/wrappers.py",
+                "start_line": 146,
+                "name": "Request.endpoint"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_564",
+              "metadata": {
+                "start_line": 966,
+                "subchunk_index": 0,
+                "total_subchunks": 1,
+                "type": "method",
+                "end_line": 990,
+                "parent_class": "Flask",
+                "name": "Flask.dispatch_request",
+                "file_path": "src/flask/app.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.5,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_564",
+              "metadata": {
+                "name": "Flask.dispatch_request",
+                "start_line": 966,
+                "subchunk_index": 0,
+                "type": "method",
+                "file_path": "src/flask/app.py",
+                "total_subchunks": 1,
+                "parent_class": "Flask",
+                "end_line": 990
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_453",
+              "metadata": {
+                "end_line": 133,
+                "name": "test_view_provide_automatic_options_attr_enable",
+                "type": "function",
+                "file_path": "tests/test_views.py",
+                "start_line": 117
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_53",
+              "metadata": {
+                "end_line": 103,
+                "type": "function",
+                "name": "test_provide_automatic_options_attr_enable",
+                "start_line": 89,
+                "file_path": "tests/test_basic.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_949",
+              "metadata": {
+                "name": "App.add_url_rule",
+                "start_line": 605,
+                "parent_class": "App",
+                "type": "method",
+                "subchunk_index": 0,
+                "total_subchunks": 2,
+                "end_line": 654,
+                "file_path": "src/flask/sansio/app.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_694",
+              "metadata": {
+                "parent_class": "AppContext",
+                "start_line": 405,
+                "file_path": "src/flask/ctx.py",
+                "end_line": 414,
+                "name": "AppContext.match_request",
+                "type": "method"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_no_reserve": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.5,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_564",
+              "metadata": {
+                "total_subchunks": 1,
+                "end_line": 990,
+                "name": "Flask.dispatch_request",
+                "file_path": "src/flask/app.py",
+                "type": "method",
+                "subchunk_index": 0,
+                "parent_class": "Flask",
+                "start_line": 966
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_453",
+              "metadata": {
+                "type": "function",
+                "start_line": 117,
+                "file_path": "tests/test_views.py",
+                "end_line": 133,
+                "name": "test_view_provide_automatic_options_attr_enable"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_53",
+              "metadata": {
+                "file_path": "tests/test_basic.py",
+                "type": "function",
+                "name": "test_provide_automatic_options_attr_enable",
+                "start_line": 89,
+                "end_line": 103
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_949",
+              "metadata": {
+                "parent_class": "App",
+                "total_subchunks": 2,
+                "type": "method",
+                "subchunk_index": 0,
+                "name": "App.add_url_rule",
+                "file_path": "src/flask/sansio/app.py",
+                "start_line": 605,
+                "end_line": 654
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_694",
+              "metadata": {
+                "type": "method",
+                "file_path": "src/flask/ctx.py",
+                "end_line": 414,
+                "parent_class": "AppContext",
+                "name": "AppContext.match_request",
+                "start_line": 405
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_reserved": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.5,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_564",
+              "metadata": {
+                "type": "method",
+                "start_line": 966,
+                "parent_class": "Flask",
+                "end_line": 990,
+                "subchunk_index": 0,
+                "file_path": "src/flask/app.py",
+                "total_subchunks": 1,
+                "name": "Flask.dispatch_request"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_453",
+              "metadata": {
+                "file_path": "tests/test_views.py",
+                "type": "function",
+                "end_line": 133,
+                "start_line": 117,
+                "name": "test_view_provide_automatic_options_attr_enable"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_53",
+              "metadata": {
+                "end_line": 103,
+                "type": "function",
+                "file_path": "tests/test_basic.py",
+                "start_line": 89,
+                "name": "test_provide_automatic_options_attr_enable"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_949",
+              "metadata": {
+                "name": "App.add_url_rule",
+                "subchunk_index": 0,
+                "start_line": 605,
+                "total_subchunks": 2,
+                "file_path": "src/flask/sansio/app.py",
+                "type": "method",
+                "end_line": 654,
+                "parent_class": "App"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_831",
+              "metadata": {
+                "parent_class": "View",
+                "total_subchunks": 2,
+                "type": "method",
+                "name": "View.as_view",
+                "file_path": "src/flask/views.py",
+                "end_line": 135,
+                "start_line": 125,
+                "subchunk_index": 1
+              },
+              "graph_expanded": true,
+              "graph_distance": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "question_id": "FL-03",
+      "repository_name": "flask",
+      "question": "What processing surrounds normal view dispatch in full_dispatch_request?",
+      "baseline": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0
+        },
+        "graph": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0
+        }
+      },
+      "runs": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_565",
+              "metadata": {
+                "parent_class": "Flask",
+                "start_line": 992,
+                "subchunk_index": 0,
+                "name": "Flask.full_dispatch_request",
+                "end_line": 1019,
+                "total_subchunks": 1,
+                "type": "method",
+                "file_path": "src/flask/app.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_564",
+              "metadata": {
+                "name": "Flask.dispatch_request",
+                "start_line": 966,
+                "parent_class": "Flask",
+                "subchunk_index": 0,
+                "file_path": "src/flask/app.py",
+                "end_line": 990,
+                "total_subchunks": 1,
+                "type": "method"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_829",
+              "metadata": {
+                "file_path": "src/flask/views.py",
+                "name": "View.dispatch_request",
+                "type": "method",
+                "start_line": 78,
+                "parent_class": "View",
+                "end_line": 83
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_834",
+              "metadata": {
+                "file_path": "src/flask/views.py",
+                "type": "method",
+                "end_line": 191,
+                "start_line": 182,
+                "parent_class": "MethodView",
+                "name": "MethodView.dispatch_request"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_56",
+              "metadata": {
+                "file_path": "tests/test_basic.py",
+                "type": "function",
+                "start_line": 132,
+                "end_line": 152,
+                "name": "test_request_dispatching"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_565",
+              "metadata": {
+                "total_subchunks": 1,
+                "start_line": 992,
+                "subchunk_index": 0,
+                "type": "method",
+                "parent_class": "Flask",
+                "file_path": "src/flask/app.py",
+                "end_line": 1019,
+                "name": "Flask.full_dispatch_request"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_564",
+              "metadata": {
+                "start_line": 966,
+                "name": "Flask.dispatch_request",
+                "total_subchunks": 1,
+                "type": "method",
+                "parent_class": "Flask",
+                "end_line": 990,
+                "subchunk_index": 0,
+                "file_path": "src/flask/app.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_829",
+              "metadata": {
+                "parent_class": "View",
+                "end_line": 83,
+                "type": "method",
+                "name": "View.dispatch_request",
+                "file_path": "src/flask/views.py",
+                "start_line": 78
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_38",
+              "metadata": {
+                "file_path": "tests/test_async.py",
+                "parent_class": "AsyncView",
+                "type": "async_method",
+                "end_line": 27,
+                "start_line": 25,
+                "name": "AsyncView.dispatch_request"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_834",
+              "metadata": {
+                "end_line": 191,
+                "name": "MethodView.dispatch_request",
+                "file_path": "src/flask/views.py",
+                "parent_class": "MethodView",
+                "start_line": 182,
+                "type": "method"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_no_reserve": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_565",
+              "metadata": {
+                "name": "Flask.full_dispatch_request",
+                "total_subchunks": 1,
+                "file_path": "src/flask/app.py",
+                "type": "method",
+                "start_line": 992,
+                "end_line": 1019,
+                "parent_class": "Flask",
+                "subchunk_index": 0
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_564",
+              "metadata": {
+                "start_line": 966,
+                "name": "Flask.dispatch_request",
+                "total_subchunks": 1,
+                "subchunk_index": 0,
+                "type": "method",
+                "parent_class": "Flask",
+                "end_line": 990,
+                "file_path": "src/flask/app.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_829",
+              "metadata": {
+                "name": "View.dispatch_request",
+                "start_line": 78,
+                "end_line": 83,
+                "parent_class": "View",
+                "file_path": "src/flask/views.py",
+                "type": "method"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_38",
+              "metadata": {
+                "name": "AsyncView.dispatch_request",
+                "parent_class": "AsyncView",
+                "type": "async_method",
+                "end_line": 27,
+                "file_path": "tests/test_async.py",
+                "start_line": 25
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_834",
+              "metadata": {
+                "end_line": 191,
+                "file_path": "src/flask/views.py",
+                "parent_class": "MethodView",
+                "type": "method",
+                "name": "MethodView.dispatch_request",
+                "start_line": 182
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_reserved": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_565",
+              "metadata": {
+                "start_line": 992,
+                "type": "method",
+                "end_line": 1019,
+                "parent_class": "Flask",
+                "name": "Flask.full_dispatch_request",
+                "subchunk_index": 0,
+                "total_subchunks": 1,
+                "file_path": "src/flask/app.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_564",
+              "metadata": {
+                "parent_class": "Flask",
+                "type": "method",
+                "file_path": "src/flask/app.py",
+                "start_line": 966,
+                "end_line": 990,
+                "subchunk_index": 0,
+                "name": "Flask.dispatch_request",
+                "total_subchunks": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_829",
+              "metadata": {
+                "type": "method",
+                "start_line": 78,
+                "parent_class": "View",
+                "end_line": 83,
+                "name": "View.dispatch_request",
+                "file_path": "src/flask/views.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_38",
+              "metadata": {
+                "name": "AsyncView.dispatch_request",
+                "parent_class": "AsyncView",
+                "start_line": 25,
+                "end_line": 27,
+                "file_path": "tests/test_async.py",
+                "type": "async_method"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_831",
+              "metadata": {
+                "parent_class": "View",
+                "total_subchunks": 2,
+                "type": "method",
+                "name": "View.as_view",
+                "file_path": "src/flask/views.py",
+                "end_line": 135,
+                "start_line": 125,
+                "subchunk_index": 1
+              },
+              "graph_expanded": true,
+              "graph_distance": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "question_id": "FL-04",
+      "repository_name": "flask",
+      "question": "How does Flask distinguish a handled HTTP exception from an unhandled application exception?",
+      "baseline": {
+        "vector": {
+          "precision_at_5": 0.6,
+          "recall_at_5": 0.75
+        },
+        "hybrid": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 0.5
+        },
+        "graph": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 0.5
+        }
+      },
+      "runs": {
+        "vector": {
+          "precision_at_5": 0.6,
+          "recall_at_5": 0.75,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_560",
+              "metadata": {
+                "name": "Flask.handle_user_exception",
+                "total_subchunks": 1,
+                "file_path": "src/flask/app.py",
+                "subchunk_index": 0,
+                "start_line": 865,
+                "end_line": 895,
+                "type": "method",
+                "parent_class": "Flask"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_559",
+              "metadata": {
+                "start_line": 830,
+                "total_subchunks": 1,
+                "type": "method",
+                "parent_class": "Flask",
+                "subchunk_index": 0,
+                "name": "Flask.handle_http_exception",
+                "end_line": 863,
+                "file_path": "src/flask/app.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_442",
+              "metadata": {
+                "end_line": 281,
+                "type": "method",
+                "name": "TestGenericHandlers.test_handle_generic_http",
+                "file_path": "tests/test_user_error_handler.py",
+                "start_line": 269,
+                "parent_class": "TestGenericHandlers"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_26",
+              "metadata": {
+                "type": "function",
+                "start_line": 91,
+                "name": "test_app_tearing_down_with_handled_exception_by_app_handler",
+                "end_line": 111,
+                "file_path": "tests/test_appctx.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_561",
+              "metadata": {
+                "type": "method",
+                "start_line": 897,
+                "name": "Flask.handle_exception",
+                "subchunk_index": 0,
+                "file_path": "src/flask/app.py",
+                "parent_class": "Flask",
+                "total_subchunks": 2,
+                "end_line": 941
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "hybrid": {
+          "precision_at_5": 0.6,
+          "recall_at_5": 0.75,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_560",
+              "metadata": {
+                "parent_class": "Flask",
+                "name": "Flask.handle_user_exception",
+                "file_path": "src/flask/app.py",
+                "start_line": 865,
+                "end_line": 895,
+                "total_subchunks": 1,
+                "type": "method",
+                "subchunk_index": 0
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_559",
+              "metadata": {
+                "end_line": 863,
+                "total_subchunks": 1,
+                "start_line": 830,
+                "parent_class": "Flask",
+                "name": "Flask.handle_http_exception",
+                "type": "method",
+                "subchunk_index": 0,
+                "file_path": "src/flask/app.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_561",
+              "metadata": {
+                "end_line": 941,
+                "subchunk_index": 0,
+                "name": "Flask.handle_exception",
+                "type": "method",
+                "file_path": "src/flask/app.py",
+                "start_line": 897,
+                "total_subchunks": 2,
+                "parent_class": "Flask"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_347",
+              "metadata": {
+                "end_line": 59,
+                "file_path": "tests/test_reqctx.py",
+                "name": "test_teardown_with_handled_exception",
+                "start_line": 46,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_1042",
+              "metadata": {
+                "file_path": "src/flask/sansio/scaffold.py",
+                "end_line": 706,
+                "type": "method",
+                "start_line": 664,
+                "parent_class": "Scaffold",
+                "total_subchunks": 1,
+                "subchunk_index": 0,
+                "name": "Scaffold._get_exc_class_and_code"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_no_reserve": {
+          "precision_at_5": 0.6,
+          "recall_at_5": 0.75,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_560",
+              "metadata": {
+                "subchunk_index": 0,
+                "total_subchunks": 1,
+                "type": "method",
+                "name": "Flask.handle_user_exception",
+                "end_line": 895,
+                "file_path": "src/flask/app.py",
+                "start_line": 865,
+                "parent_class": "Flask"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_559",
+              "metadata": {
+                "file_path": "src/flask/app.py",
+                "start_line": 830,
+                "type": "method",
+                "total_subchunks": 1,
+                "name": "Flask.handle_http_exception",
+                "parent_class": "Flask",
+                "end_line": 863,
+                "subchunk_index": 0
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_561",
+              "metadata": {
+                "file_path": "src/flask/app.py",
+                "end_line": 941,
+                "subchunk_index": 0,
+                "total_subchunks": 2,
+                "name": "Flask.handle_exception",
+                "type": "method",
+                "parent_class": "Flask",
+                "start_line": 897
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_347",
+              "metadata": {
+                "file_path": "tests/test_reqctx.py",
+                "type": "function",
+                "name": "test_teardown_with_handled_exception",
+                "start_line": 46,
+                "end_line": 59
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_1042",
+              "metadata": {
+                "file_path": "src/flask/sansio/scaffold.py",
+                "parent_class": "Scaffold",
+                "type": "method",
+                "start_line": 664,
+                "end_line": 706,
+                "name": "Scaffold._get_exc_class_and_code",
+                "total_subchunks": 1,
+                "subchunk_index": 0
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_reserved": {
+          "precision_at_5": 0.6,
+          "recall_at_5": 0.75,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_560",
+              "metadata": {
+                "name": "Flask.handle_user_exception",
+                "end_line": 895,
+                "file_path": "src/flask/app.py",
+                "parent_class": "Flask",
+                "start_line": 865,
+                "subchunk_index": 0,
+                "type": "method",
+                "total_subchunks": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_559",
+              "metadata": {
+                "end_line": 863,
+                "subchunk_index": 0,
+                "start_line": 830,
+                "total_subchunks": 1,
+                "parent_class": "Flask",
+                "file_path": "src/flask/app.py",
+                "type": "method",
+                "name": "Flask.handle_http_exception"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_561",
+              "metadata": {
+                "parent_class": "Flask",
+                "subchunk_index": 0,
+                "end_line": 941,
+                "start_line": 897,
+                "type": "method",
+                "name": "Flask.handle_exception",
+                "file_path": "src/flask/app.py",
+                "total_subchunks": 2
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_347",
+              "metadata": {
+                "name": "test_teardown_with_handled_exception",
+                "start_line": 46,
+                "end_line": 59,
+                "type": "function",
+                "file_path": "tests/test_reqctx.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_556",
+              "metadata": {
+                "file_path": "src/flask/app.py",
+                "parent_class": "Flask",
+                "end_line": 796,
+                "name": "Flask.test_client",
+                "type": "method",
+                "start_line": 755,
+                "subchunk_index": 0,
+                "total_subchunks": 2
+              },
+              "graph_expanded": true,
+              "graph_distance": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "question_id": "FL-05",
+      "repository_name": "flask",
+      "question": "Which view return values does Flask accept, and what happens for None or an invalid tuple?",
+      "baseline": {
+        "vector": {
+          "precision_at_5": 0.0,
+          "recall_at_5": 0.0
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.25
+        },
+        "graph": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.25
+        }
+      },
+      "runs": {
+        "vector": {
+          "precision_at_5": 0.0,
+          "recall_at_5": 0.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_97",
+              "metadata": {
+                "end_line": 1284,
+                "file_path": "tests/test_basic.py",
+                "name": "test_response_type_errors",
+                "start_line": 1238,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_489",
+              "metadata": {
+                "start_line": 75,
+                "type": "function",
+                "name": "tuple_status_enum",
+                "end_line": 77,
+                "file_path": "tests/type_check/typing_route.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_488",
+              "metadata": {
+                "type": "function",
+                "name": "tuple_status",
+                "end_line": 72,
+                "start_line": 69,
+                "file_path": "tests/type_check/typing_route.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_490",
+              "metadata": {
+                "end_line": 82,
+                "start_line": 80,
+                "name": "tuple_headers",
+                "type": "function",
+                "file_path": "tests/type_check/typing_route.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_823",
+              "metadata": {
+                "type": "module_level",
+                "subchunk_index": 0,
+                "name": "<module>",
+                "total_subchunks": 3,
+                "file_path": "src/flask/typing.py",
+                "start_line": 6,
+                "end_line": 53
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.25,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_97",
+              "metadata": {
+                "file_path": "tests/test_basic.py",
+                "name": "test_response_type_errors",
+                "end_line": 1284,
+                "start_line": 1238,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_570",
+              "metadata": {
+                "start_line": 1102,
+                "total_subchunks": 4,
+                "name": "Flask.url_for",
+                "parent_class": "Flask",
+                "end_line": 1140,
+                "type": "method",
+                "subchunk_index": 0,
+                "file_path": "src/flask/app.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_575",
+              "metadata": {
+                "end_line": 1315,
+                "parent_class": "Flask",
+                "file_path": "src/flask/app.py",
+                "total_subchunks": 4,
+                "start_line": 1267,
+                "name": "Flask.make_response",
+                "type": "method",
+                "subchunk_index": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_489",
+              "metadata": {
+                "start_line": 75,
+                "name": "tuple_status_enum",
+                "file_path": "tests/type_check/typing_route.py",
+                "type": "function",
+                "end_line": 77
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_564",
+              "metadata": {
+                "parent_class": "Flask",
+                "end_line": 990,
+                "subchunk_index": 0,
+                "file_path": "src/flask/app.py",
+                "total_subchunks": 1,
+                "type": "method",
+                "name": "Flask.dispatch_request",
+                "start_line": 966
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_no_reserve": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.25,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_97",
+              "metadata": {
+                "start_line": 1238,
+                "end_line": 1284,
+                "file_path": "tests/test_basic.py",
+                "name": "test_response_type_errors",
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_570",
+              "metadata": {
+                "start_line": 1102,
+                "total_subchunks": 4,
+                "name": "Flask.url_for",
+                "parent_class": "Flask",
+                "end_line": 1140,
+                "type": "method",
+                "subchunk_index": 0,
+                "file_path": "src/flask/app.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_575",
+              "metadata": {
+                "end_line": 1315,
+                "parent_class": "Flask",
+                "file_path": "src/flask/app.py",
+                "total_subchunks": 4,
+                "start_line": 1267,
+                "name": "Flask.make_response",
+                "type": "method",
+                "subchunk_index": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_489",
+              "metadata": {
+                "end_line": 77,
+                "file_path": "tests/type_check/typing_route.py",
+                "type": "function",
+                "start_line": 75,
+                "name": "tuple_status_enum"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_564",
+              "metadata": {
+                "parent_class": "Flask",
+                "end_line": 990,
+                "subchunk_index": 0,
+                "file_path": "src/flask/app.py",
+                "total_subchunks": 1,
+                "type": "method",
+                "name": "Flask.dispatch_request",
+                "start_line": 966
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_reserved": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.25,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_97",
+              "metadata": {
+                "file_path": "tests/test_basic.py",
+                "name": "test_response_type_errors",
+                "start_line": 1238,
+                "type": "function",
+                "end_line": 1284
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_570",
+              "metadata": {
+                "start_line": 1102,
+                "total_subchunks": 4,
+                "name": "Flask.url_for",
+                "parent_class": "Flask",
+                "end_line": 1140,
+                "type": "method",
+                "subchunk_index": 0,
+                "file_path": "src/flask/app.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_575",
+              "metadata": {
+                "end_line": 1315,
+                "parent_class": "Flask",
+                "file_path": "src/flask/app.py",
+                "total_subchunks": 4,
+                "start_line": 1267,
+                "name": "Flask.make_response",
+                "type": "method",
+                "subchunk_index": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_489",
+              "metadata": {
+                "end_line": 77,
+                "type": "function",
+                "name": "tuple_status_enum",
+                "file_path": "tests/type_check/typing_route.py",
+                "start_line": 75
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_572",
+              "metadata": {
+                "subchunk_index": 2,
+                "total_subchunks": 4,
+                "name": "Flask.url_for",
+                "end_line": 1221,
+                "start_line": 1170,
+                "type": "method",
+                "file_path": "src/flask/app.py",
+                "parent_class": "Flask"
+              },
+              "graph_expanded": true,
+              "graph_distance": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "question_id": "FL-06",
+      "repository_name": "flask",
+      "question": "How does Flask finalize a normal response, including after-request callbacks and session persistence?",
+      "baseline": {
+        "vector": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0
+        },
+        "hybrid": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0
+        },
+        "graph": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0
+        }
+      },
+      "runs": {
+        "vector": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_579",
+              "metadata": {
+                "end_line": 1418,
+                "file_path": "src/flask/app.py",
+                "name": "Flask.process_response",
+                "subchunk_index": 0,
+                "type": "method",
+                "parent_class": "Flask",
+                "total_subchunks": 1,
+                "start_line": 1394
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_566",
+              "metadata": {
+                "type": "method",
+                "parent_class": "Flask",
+                "file_path": "src/flask/app.py",
+                "end_line": 1051,
+                "total_subchunks": 1,
+                "name": "Flask.finalize_request",
+                "subchunk_index": 0,
+                "start_line": 1021
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_777",
+              "metadata": {
+                "start_line": 263,
+                "name": "SessionInterface.save_session",
+                "file_path": "src/flask/sessions.py",
+                "parent_class": "SessionInterface",
+                "end_line": 270,
+                "type": "method"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_464",
+              "metadata": {
+                "end_line": 11,
+                "type": "function",
+                "file_path": "tests/type_check/typing_app_decorators.py",
+                "name": "after_sync",
+                "start_line": 9
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_465",
+              "metadata": {
+                "name": "after_async",
+                "file_path": "tests/type_check/typing_app_decorators.py",
+                "start_line": 14,
+                "type": "async_function",
+                "end_line": 16
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "hybrid": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_579",
+              "metadata": {
+                "file_path": "src/flask/app.py",
+                "subchunk_index": 0,
+                "name": "Flask.process_response",
+                "start_line": 1394,
+                "total_subchunks": 1,
+                "parent_class": "Flask",
+                "end_line": 1418,
+                "type": "method"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_566",
+              "metadata": {
+                "file_path": "src/flask/app.py",
+                "parent_class": "Flask",
+                "subchunk_index": 0,
+                "total_subchunks": 1,
+                "name": "Flask.finalize_request",
+                "type": "method",
+                "start_line": 1021,
+                "end_line": 1051
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_777",
+              "metadata": {
+                "start_line": 263,
+                "type": "method",
+                "end_line": 270,
+                "parent_class": "SessionInterface",
+                "name": "SessionInterface.save_session",
+                "file_path": "src/flask/sessions.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_1035",
+              "metadata": {
+                "name": "Scaffold.after_request",
+                "start_line": 494,
+                "type": "method",
+                "end_line": 513,
+                "parent_class": "Scaffold",
+                "file_path": "src/flask/sansio/scaffold.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_464",
+              "metadata": {
+                "name": "after_sync",
+                "end_line": 11,
+                "start_line": 9,
+                "type": "function",
+                "file_path": "tests/type_check/typing_app_decorators.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_no_reserve": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_579",
+              "metadata": {
+                "end_line": 1418,
+                "file_path": "src/flask/app.py",
+                "type": "method",
+                "total_subchunks": 1,
+                "subchunk_index": 0,
+                "name": "Flask.process_response",
+                "parent_class": "Flask",
+                "start_line": 1394
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_566",
+              "metadata": {
+                "start_line": 1021,
+                "type": "method",
+                "subchunk_index": 0,
+                "file_path": "src/flask/app.py",
+                "total_subchunks": 1,
+                "end_line": 1051,
+                "parent_class": "Flask",
+                "name": "Flask.finalize_request"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_777",
+              "metadata": {
+                "type": "method",
+                "end_line": 270,
+                "file_path": "src/flask/sessions.py",
+                "name": "SessionInterface.save_session",
+                "parent_class": "SessionInterface",
+                "start_line": 263
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_1035",
+              "metadata": {
+                "name": "Scaffold.after_request",
+                "parent_class": "Scaffold",
+                "type": "method",
+                "end_line": 513,
+                "file_path": "src/flask/sansio/scaffold.py",
+                "start_line": 494
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_464",
+              "metadata": {
+                "start_line": 9,
+                "file_path": "tests/type_check/typing_app_decorators.py",
+                "type": "function",
+                "name": "after_sync",
+                "end_line": 11
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_reserved": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_579",
+              "metadata": {
+                "end_line": 1418,
+                "start_line": 1394,
+                "name": "Flask.process_response",
+                "type": "method",
+                "file_path": "src/flask/app.py",
+                "total_subchunks": 1,
+                "subchunk_index": 0,
+                "parent_class": "Flask"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_566",
+              "metadata": {
+                "end_line": 1051,
+                "file_path": "src/flask/app.py",
+                "start_line": 1021,
+                "name": "Flask.finalize_request",
+                "subchunk_index": 0,
+                "total_subchunks": 1,
+                "parent_class": "Flask",
+                "type": "method"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_777",
+              "metadata": {
+                "name": "SessionInterface.save_session",
+                "start_line": 263,
+                "end_line": 270,
+                "type": "method",
+                "file_path": "src/flask/sessions.py",
+                "parent_class": "SessionInterface"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_1035",
+              "metadata": {
+                "file_path": "src/flask/sansio/scaffold.py",
+                "end_line": 513,
+                "type": "method",
+                "name": "Scaffold.after_request",
+                "parent_class": "Scaffold",
+                "start_line": 494
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_580",
+              "metadata": {
+                "total_subchunks": 1,
+                "parent_class": "Flask",
+                "start_line": 1420,
+                "file_path": "src/flask/app.py",
+                "name": "Flask.do_teardown_request",
+                "type": "method",
+                "subchunk_index": 0,
+                "end_line": 1451
+              },
+              "graph_expanded": true,
+              "graph_distance": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "question_id": "FL-07",
+      "repository_name": "flask",
+      "question": "How does Flask's secure-cookie session interface load and save a session?",
+      "baseline": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.3333333333333333
+        },
+        "hybrid": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 0.6666666666666666
+        },
+        "graph": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 0.6666666666666666
+        }
+      },
+      "runs": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.3333333333333333,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_780",
+              "metadata": {
+                "name": "SecureCookieSessionInterface",
+                "file_path": "src/flask/sessions.py",
+                "end_line": 385,
+                "type": "class",
+                "start_line": 284
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_782",
+              "metadata": {
+                "file_path": "src/flask/sessions.py",
+                "start_line": 323,
+                "name": "SecureCookieSessionInterface.open_session",
+                "end_line": 335,
+                "type": "method",
+                "parent_class": "SecureCookieSessionInterface"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_775",
+              "metadata": {
+                "name": "SessionInterface.should_set_cookie",
+                "parent_class": "SessionInterface",
+                "file_path": "src/flask/sessions.py",
+                "type": "method",
+                "end_line": 247,
+                "start_line": 233
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_760",
+              "metadata": {
+                "start_line": 57,
+                "file_path": "src/flask/sessions.py",
+                "name": "SecureCookieSession",
+                "type": "class",
+                "end_line": 80
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_767",
+              "metadata": {
+                "end_line": 173,
+                "start_line": 171,
+                "file_path": "src/flask/sessions.py",
+                "parent_class": "SessionInterface",
+                "name": "SessionInterface.get_cookie_name",
+                "type": "method"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "hybrid": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 0.6666666666666666,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_780",
+              "metadata": {
+                "end_line": 385,
+                "name": "SecureCookieSessionInterface",
+                "type": "class",
+                "file_path": "src/flask/sessions.py",
+                "start_line": 284
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_782",
+              "metadata": {
+                "parent_class": "SecureCookieSessionInterface",
+                "file_path": "src/flask/sessions.py",
+                "name": "SecureCookieSessionInterface.open_session",
+                "start_line": 323,
+                "type": "method",
+                "end_line": 335
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_760",
+              "metadata": {
+                "file_path": "src/flask/sessions.py",
+                "start_line": 57,
+                "end_line": 80,
+                "name": "SecureCookieSession",
+                "type": "class"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_771",
+              "metadata": {
+                "name": "SessionInterface.get_cookie_secure",
+                "parent_class": "SessionInterface",
+                "start_line": 202,
+                "end_line": 206,
+                "type": "method",
+                "file_path": "src/flask/sessions.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_783",
+              "metadata": {
+                "parent_class": "SecureCookieSessionInterface",
+                "total_subchunks": 1,
+                "end_line": 385,
+                "name": "SecureCookieSessionInterface.save_session",
+                "file_path": "src/flask/sessions.py",
+                "type": "method",
+                "start_line": 337,
+                "subchunk_index": 0
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_no_reserve": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 0.6666666666666666,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_780",
+              "metadata": {
+                "file_path": "src/flask/sessions.py",
+                "name": "SecureCookieSessionInterface",
+                "start_line": 284,
+                "type": "class",
+                "end_line": 385
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_782",
+              "metadata": {
+                "parent_class": "SecureCookieSessionInterface",
+                "end_line": 335,
+                "start_line": 323,
+                "name": "SecureCookieSessionInterface.open_session",
+                "type": "method",
+                "file_path": "src/flask/sessions.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_760",
+              "metadata": {
+                "end_line": 80,
+                "file_path": "src/flask/sessions.py",
+                "type": "class",
+                "start_line": 57,
+                "name": "SecureCookieSession"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_771",
+              "metadata": {
+                "start_line": 202,
+                "type": "method",
+                "name": "SessionInterface.get_cookie_secure",
+                "end_line": 206,
+                "file_path": "src/flask/sessions.py",
+                "parent_class": "SessionInterface"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_783",
+              "metadata": {
+                "start_line": 337,
+                "type": "method",
+                "total_subchunks": 1,
+                "end_line": 385,
+                "subchunk_index": 0,
+                "parent_class": "SecureCookieSessionInterface",
+                "file_path": "src/flask/sessions.py",
+                "name": "SecureCookieSessionInterface.save_session"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_reserved": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.3333333333333333,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_780",
+              "metadata": {
+                "name": "SecureCookieSessionInterface",
+                "file_path": "src/flask/sessions.py",
+                "start_line": 284,
+                "type": "class",
+                "end_line": 385
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_782",
+              "metadata": {
+                "start_line": 323,
+                "name": "SecureCookieSessionInterface.open_session",
+                "type": "method",
+                "end_line": 335,
+                "file_path": "src/flask/sessions.py",
+                "parent_class": "SecureCookieSessionInterface"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_760",
+              "metadata": {
+                "file_path": "src/flask/sessions.py",
+                "name": "SecureCookieSession",
+                "type": "class",
+                "start_line": 57,
+                "end_line": 80
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_771",
+              "metadata": {
+                "type": "method",
+                "parent_class": "SessionInterface",
+                "name": "SessionInterface.get_cookie_secure",
+                "file_path": "src/flask/sessions.py",
+                "start_line": 202,
+                "end_line": 206
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_772",
+              "metadata": {
+                "end_line": 213,
+                "name": "SessionInterface.get_cookie_samesite",
+                "type": "method",
+                "parent_class": "SessionInterface",
+                "file_path": "src/flask/sessions.py",
+                "start_line": 208
+              },
+              "graph_expanded": true,
+              "graph_distance": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "question_id": "FL-08",
+      "repository_name": "flask",
+      "question": "How does App.add_url_rule normalize HTTP methods and prevent endpoint view replacement?",
+      "baseline": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.5
+        },
+        "hybrid": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0
+        },
+        "graph": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0
+        }
+      },
+      "runs": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.5,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_949",
+              "metadata": {
+                "type": "method",
+                "end_line": 654,
+                "name": "App.add_url_rule",
+                "start_line": 605,
+                "subchunk_index": 0,
+                "parent_class": "App",
+                "file_path": "src/flask/sansio/app.py",
+                "total_subchunks": 2
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_1031",
+              "metadata": {
+                "name": "Scaffold.add_url_rule",
+                "subchunk_index": 0,
+                "parent_class": "Scaffold",
+                "start_line": 375,
+                "end_line": 431,
+                "file_path": "src/flask/sansio/scaffold.py",
+                "total_subchunks": 2,
+                "type": "method"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_974",
+              "metadata": {
+                "end_line": 116,
+                "type": "method",
+                "parent_class": "BlueprintSetupState",
+                "start_line": 87,
+                "file_path": "src/flask/sansio/blueprints.py",
+                "name": "BlueprintSetupState.add_url_rule"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_987",
+              "metadata": {
+                "parent_class": "Blueprint",
+                "start_line": 412,
+                "type": "method",
+                "end_line": 441,
+                "name": "Blueprint.add_url_rule",
+                "file_path": "src/flask/sansio/blueprints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_1030",
+              "metadata": {
+                "end_line": 373,
+                "name": "Scaffold.route",
+                "file_path": "src/flask/sansio/scaffold.py",
+                "parent_class": "Scaffold",
+                "start_line": 343,
+                "type": "method"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "hybrid": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_949",
+              "metadata": {
+                "parent_class": "App",
+                "name": "App.add_url_rule",
+                "end_line": 654,
+                "total_subchunks": 2,
+                "file_path": "src/flask/sansio/app.py",
+                "subchunk_index": 0,
+                "type": "method",
+                "start_line": 605
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_1031",
+              "metadata": {
+                "subchunk_index": 0,
+                "type": "method",
+                "end_line": 431,
+                "start_line": 375,
+                "total_subchunks": 2,
+                "file_path": "src/flask/sansio/scaffold.py",
+                "parent_class": "Scaffold",
+                "name": "Scaffold.add_url_rule"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_950",
+              "metadata": {
+                "subchunk_index": 1,
+                "file_path": "src/flask/sansio/app.py",
+                "parent_class": "App",
+                "total_subchunks": 2,
+                "type": "method",
+                "start_line": 650,
+                "end_line": 662,
+                "name": "App.add_url_rule"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_974",
+              "metadata": {
+                "file_path": "src/flask/sansio/blueprints.py",
+                "name": "BlueprintSetupState.add_url_rule",
+                "start_line": 87,
+                "type": "method",
+                "end_line": 116,
+                "parent_class": "BlueprintSetupState"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_987",
+              "metadata": {
+                "type": "method",
+                "end_line": 441,
+                "parent_class": "Blueprint",
+                "start_line": 412,
+                "name": "Blueprint.add_url_rule",
+                "file_path": "src/flask/sansio/blueprints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_no_reserve": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_949",
+              "metadata": {
+                "name": "App.add_url_rule",
+                "end_line": 654,
+                "parent_class": "App",
+                "file_path": "src/flask/sansio/app.py",
+                "start_line": 605,
+                "type": "method",
+                "subchunk_index": 0,
+                "total_subchunks": 2
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_1031",
+              "metadata": {
+                "end_line": 431,
+                "total_subchunks": 2,
+                "file_path": "src/flask/sansio/scaffold.py",
+                "type": "method",
+                "start_line": 375,
+                "name": "Scaffold.add_url_rule",
+                "parent_class": "Scaffold",
+                "subchunk_index": 0
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_950",
+              "metadata": {
+                "type": "method",
+                "total_subchunks": 2,
+                "subchunk_index": 1,
+                "start_line": 650,
+                "parent_class": "App",
+                "end_line": 662,
+                "file_path": "src/flask/sansio/app.py",
+                "name": "App.add_url_rule"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_974",
+              "metadata": {
+                "parent_class": "BlueprintSetupState",
+                "type": "method",
+                "file_path": "src/flask/sansio/blueprints.py",
+                "start_line": 87,
+                "name": "BlueprintSetupState.add_url_rule",
+                "end_line": 116
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_987",
+              "metadata": {
+                "file_path": "src/flask/sansio/blueprints.py",
+                "parent_class": "Blueprint",
+                "end_line": 441,
+                "name": "Blueprint.add_url_rule",
+                "start_line": 412,
+                "type": "method"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_reserved": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_949",
+              "metadata": {
+                "end_line": 654,
+                "parent_class": "App",
+                "file_path": "src/flask/sansio/app.py",
+                "type": "method",
+                "subchunk_index": 0,
+                "start_line": 605,
+                "name": "App.add_url_rule",
+                "total_subchunks": 2
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_1031",
+              "metadata": {
+                "parent_class": "Scaffold",
+                "start_line": 375,
+                "name": "Scaffold.add_url_rule",
+                "file_path": "src/flask/sansio/scaffold.py",
+                "type": "method",
+                "total_subchunks": 2,
+                "subchunk_index": 0,
+                "end_line": 431
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_950",
+              "metadata": {
+                "type": "method",
+                "start_line": 650,
+                "subchunk_index": 1,
+                "name": "App.add_url_rule",
+                "total_subchunks": 2,
+                "parent_class": "App",
+                "file_path": "src/flask/sansio/app.py",
+                "end_line": 662
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_974",
+              "metadata": {
+                "parent_class": "BlueprintSetupState",
+                "type": "method",
+                "file_path": "src/flask/sansio/blueprints.py",
+                "end_line": 116,
+                "start_line": 87,
+                "name": "BlueprintSetupState.add_url_rule"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_542",
+              "metadata": {
+                "file_path": "src/flask/app.py",
+                "name": "Flask.__init__",
+                "parent_class": "Flask",
+                "total_subchunks": 2,
+                "type": "method",
+                "subchunk_index": 1,
+                "end_line": 361,
+                "start_line": 348
+              },
+              "graph_expanded": true,
+              "graph_distance": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "question_id": "FL-09",
+      "repository_name": "flask",
+      "question": "What happens when an application registers a blueprint, including route prefixes and deferred setup?",
+      "baseline": {
+        "vector": {
+          "precision_at_5": 0.6,
+          "recall_at_5": 0.6
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.2
+        },
+        "graph": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.2
+        }
+      },
+      "runs": {
+        "vector": {
+          "precision_at_5": 0.6,
+          "recall_at_5": 0.6,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_982",
+              "metadata": {
+                "end_line": 271,
+                "type": "method",
+                "parent_class": "Blueprint",
+                "start_line": 255,
+                "name": "Blueprint.register_blueprint",
+                "file_path": "src/flask/sansio/blueprints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_973",
+              "metadata": {
+                "file_path": "src/flask/sansio/blueprints.py",
+                "total_subchunks": 1,
+                "start_line": 41,
+                "parent_class": "BlueprintSetupState",
+                "subchunk_index": 0,
+                "name": "BlueprintSetupState.__init__",
+                "type": "method",
+                "end_line": 85
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_947",
+              "metadata": {
+                "total_subchunks": 1,
+                "name": "App.register_blueprint",
+                "type": "method",
+                "start_line": 570,
+                "subchunk_index": 0,
+                "end_line": 596,
+                "file_path": "src/flask/sansio/app.py",
+                "parent_class": "App"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_984",
+              "metadata": {
+                "total_subchunks": 3,
+                "file_path": "src/flask/sansio/blueprints.py",
+                "type": "method",
+                "start_line": 309,
+                "name": "Blueprint.register",
+                "parent_class": "Blueprint",
+                "subchunk_index": 1,
+                "end_line": 359
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_983",
+              "metadata": {
+                "subchunk_index": 0,
+                "end_line": 315,
+                "name": "Blueprint.register",
+                "start_line": 273,
+                "parent_class": "Blueprint",
+                "file_path": "src/flask/sansio/blueprints.py",
+                "type": "method",
+                "total_subchunks": 3
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "hybrid": {
+          "precision_at_5": 0.0,
+          "recall_at_5": 0.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_979",
+              "metadata": {
+                "name": "Blueprint.record",
+                "end_line": 230,
+                "start_line": 223,
+                "type": "method",
+                "file_path": "src/flask/sansio/blueprints.py",
+                "parent_class": "Blueprint"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_972",
+              "metadata": {
+                "file_path": "src/flask/sansio/blueprints.py",
+                "end_line": 116,
+                "start_line": 34,
+                "name": "BlueprintSetupState",
+                "type": "class"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_973",
+              "metadata": {
+                "start_line": 41,
+                "type": "method",
+                "end_line": 85,
+                "total_subchunks": 1,
+                "name": "BlueprintSetupState.__init__",
+                "parent_class": "BlueprintSetupState",
+                "subchunk_index": 0,
+                "file_path": "src/flask/sansio/blueprints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_981",
+              "metadata": {
+                "file_path": "src/flask/sansio/blueprints.py",
+                "end_line": 253,
+                "type": "method",
+                "parent_class": "Blueprint",
+                "name": "Blueprint.make_setup_state",
+                "start_line": 246
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_975",
+              "metadata": {
+                "subchunk_index": 0,
+                "total_subchunks": 2,
+                "file_path": "src/flask/sansio/blueprints.py",
+                "name": "Blueprint",
+                "start_line": 119,
+                "type": "class",
+                "end_line": 155
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_no_reserve": {
+          "precision_at_5": 0.0,
+          "recall_at_5": 0.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_979",
+              "metadata": {
+                "type": "method",
+                "parent_class": "Blueprint",
+                "name": "Blueprint.record",
+                "file_path": "src/flask/sansio/blueprints.py",
+                "start_line": 223,
+                "end_line": 230
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_972",
+              "metadata": {
+                "start_line": 34,
+                "end_line": 116,
+                "type": "class",
+                "name": "BlueprintSetupState",
+                "file_path": "src/flask/sansio/blueprints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_973",
+              "metadata": {
+                "file_path": "src/flask/sansio/blueprints.py",
+                "subchunk_index": 0,
+                "name": "BlueprintSetupState.__init__",
+                "parent_class": "BlueprintSetupState",
+                "start_line": 41,
+                "type": "method",
+                "end_line": 85,
+                "total_subchunks": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_981",
+              "metadata": {
+                "type": "method",
+                "end_line": 253,
+                "file_path": "src/flask/sansio/blueprints.py",
+                "name": "Blueprint.make_setup_state",
+                "start_line": 246,
+                "parent_class": "Blueprint"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_975",
+              "metadata": {
+                "name": "Blueprint",
+                "type": "class",
+                "start_line": 119,
+                "file_path": "src/flask/sansio/blueprints.py",
+                "end_line": 155,
+                "subchunk_index": 0,
+                "total_subchunks": 2
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_reserved": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.2,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_979",
+              "metadata": {
+                "name": "Blueprint.record",
+                "parent_class": "Blueprint",
+                "end_line": 230,
+                "type": "method",
+                "start_line": 223,
+                "file_path": "src/flask/sansio/blueprints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_972",
+              "metadata": {
+                "name": "BlueprintSetupState",
+                "type": "class",
+                "file_path": "src/flask/sansio/blueprints.py",
+                "end_line": 116,
+                "start_line": 34
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_973",
+              "metadata": {
+                "total_subchunks": 1,
+                "type": "method",
+                "parent_class": "BlueprintSetupState",
+                "file_path": "src/flask/sansio/blueprints.py",
+                "start_line": 41,
+                "subchunk_index": 0,
+                "end_line": 85,
+                "name": "BlueprintSetupState.__init__"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_981",
+              "metadata": {
+                "name": "Blueprint.make_setup_state",
+                "end_line": 253,
+                "start_line": 246,
+                "file_path": "src/flask/sansio/blueprints.py",
+                "parent_class": "Blueprint",
+                "type": "method"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_974",
+              "metadata": {
+                "end_line": 116,
+                "type": "method",
+                "file_path": "src/flask/sansio/blueprints.py",
+                "name": "BlueprintSetupState.add_url_rule",
+                "parent_class": "BlueprintSetupState",
+                "start_line": 87
+              },
+              "graph_expanded": true,
+              "graph_distance": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "question_id": "FL-10",
+      "repository_name": "flask",
+      "question": "What does pushing and popping an AppContext do, including nested pushes and request teardown?",
+      "baseline": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.3333333333333333
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.3333333333333333
+        },
+        "graph": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.3333333333333333
+        }
+      },
+      "runs": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.3333333333333333,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_687",
+              "metadata": {
+                "file_path": "src/flask/ctx.py",
+                "parent_class": "AppContext",
+                "start_line": 300,
+                "type": "method",
+                "end_line": 337,
+                "name": "AppContext.__init__"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_366",
+              "metadata": {
+                "start_line": 115,
+                "end_line": 136,
+                "type": "function",
+                "name": "test_appcontext_signals",
+                "file_path": "tests/test_signals.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_695",
+              "metadata": {
+                "name": "AppContext.push",
+                "start_line": 416,
+                "end_line": 444,
+                "file_path": "src/flask/ctx.py",
+                "parent_class": "AppContext",
+                "type": "method"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_582",
+              "metadata": {
+                "start_line": 1481,
+                "type": "method",
+                "file_path": "src/flask/app.py",
+                "subchunk_index": 0,
+                "total_subchunks": 1,
+                "end_line": 1499,
+                "name": "Flask.app_context",
+                "parent_class": "Flask"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_686",
+              "metadata": {
+                "start_line": 293,
+                "file_path": "src/flask/ctx.py",
+                "total_subchunks": 2,
+                "name": "AppContext",
+                "end_line": 299,
+                "type": "class",
+                "subchunk_index": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.3333333333333333,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_687",
+              "metadata": {
+                "parent_class": "AppContext",
+                "start_line": 300,
+                "file_path": "src/flask/ctx.py",
+                "type": "method",
+                "name": "AppContext.__init__",
+                "end_line": 337
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_685",
+              "metadata": {
+                "file_path": "src/flask/ctx.py",
+                "subchunk_index": 0,
+                "start_line": 260,
+                "end_line": 297,
+                "total_subchunks": 2,
+                "name": "AppContext",
+                "type": "class"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_431",
+              "metadata": {
+                "end_line": 398,
+                "name": "test_client_pop_all_preserved",
+                "type": "function",
+                "file_path": "tests/test_testing.py",
+                "start_line": 384
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_696",
+              "metadata": {
+                "type": "method",
+                "start_line": 446,
+                "file_path": "src/flask/ctx.py",
+                "parent_class": "AppContext",
+                "subchunk_index": 0,
+                "name": "AppContext.pop",
+                "end_line": 499,
+                "total_subchunks": 2
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_345",
+              "metadata": {
+                "file_path": "tests/test_reqctx.py",
+                "name": "test_teardown_on_pop",
+                "type": "function",
+                "end_line": 26,
+                "start_line": 15
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_no_reserve": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.3333333333333333,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_687",
+              "metadata": {
+                "type": "method",
+                "file_path": "src/flask/ctx.py",
+                "name": "AppContext.__init__",
+                "parent_class": "AppContext",
+                "start_line": 300,
+                "end_line": 337
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_685",
+              "metadata": {
+                "end_line": 297,
+                "file_path": "src/flask/ctx.py",
+                "start_line": 260,
+                "total_subchunks": 2,
+                "name": "AppContext",
+                "subchunk_index": 0,
+                "type": "class"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_431",
+              "metadata": {
+                "name": "test_client_pop_all_preserved",
+                "file_path": "tests/test_testing.py",
+                "type": "function",
+                "end_line": 398,
+                "start_line": 384
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_696",
+              "metadata": {
+                "subchunk_index": 0,
+                "type": "method",
+                "end_line": 499,
+                "name": "AppContext.pop",
+                "file_path": "src/flask/ctx.py",
+                "parent_class": "AppContext",
+                "start_line": 446,
+                "total_subchunks": 2
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_345",
+              "metadata": {
+                "start_line": 15,
+                "end_line": 26,
+                "file_path": "tests/test_reqctx.py",
+                "name": "test_teardown_on_pop",
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_reserved": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.3333333333333333,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_687",
+              "metadata": {
+                "parent_class": "AppContext",
+                "file_path": "src/flask/ctx.py",
+                "type": "method",
+                "start_line": 300,
+                "end_line": 337,
+                "name": "AppContext.__init__"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_685",
+              "metadata": {
+                "file_path": "src/flask/ctx.py",
+                "name": "AppContext",
+                "end_line": 297,
+                "type": "class",
+                "total_subchunks": 2,
+                "subchunk_index": 0,
+                "start_line": 260
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_431",
+              "metadata": {
+                "name": "test_client_pop_all_preserved",
+                "file_path": "tests/test_testing.py",
+                "start_line": 384,
+                "end_line": 398,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_696",
+              "metadata": {
+                "subchunk_index": 0,
+                "file_path": "src/flask/ctx.py",
+                "type": "method",
+                "name": "AppContext.pop",
+                "total_subchunks": 2,
+                "end_line": 499,
+                "start_line": 446,
+                "parent_class": "AppContext"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_744",
+              "metadata": {
+                "start_line": 654,
+                "file_path": "src/flask/helpers.py",
+                "type": "class",
+                "name": "_CollectErrors",
+                "end_line": 679
+              },
+              "graph_expanded": true,
+              "graph_distance": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "question_id": "WS-01",
+      "repository_name": "Web-Scraping-API",
+      "question": "What validation does GET /scrape perform, and what error does it return for an unsupported method?",
+      "baseline": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0
+        },
+        "graph": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0
+        }
+      },
+      "runs": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "end_line": 22,
+                "start_line": 8,
+                "name": "scrape_data",
+                "type": "function",
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "file_path": "app/api/endpoints.py",
+                "end_line": 4,
+                "name": "<imports>",
+                "type": "imports",
+                "start_line": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "file_path": "app/core/scraper.py",
+                "end_line": 85,
+                "start_line": 50,
+                "type": "function",
+                "name": "scrape_dynamic"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "type": "function",
+                "file_path": "app/core/scraper.py",
+                "end_line": 48,
+                "name": "scrape_static",
+                "start_line": 17
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_3",
+              "metadata": {
+                "type": "module_level",
+                "start_line": 6,
+                "end_line": 6,
+                "file_path": "app/api/endpoints.py",
+                "name": "<module>"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "name": "scrape_data",
+                "end_line": 22,
+                "start_line": 8,
+                "type": "function",
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "end_line": 48,
+                "name": "scrape_static",
+                "type": "function",
+                "start_line": 17,
+                "file_path": "app/core/scraper.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "name": "scrape_dynamic",
+                "start_line": 50,
+                "end_line": 85,
+                "file_path": "app/core/scraper.py",
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "end_line": 4,
+                "type": "imports",
+                "start_line": 1,
+                "file_path": "app/api/endpoints.py",
+                "name": "<imports>"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_3",
+              "metadata": {
+                "type": "module_level",
+                "end_line": 6,
+                "name": "<module>",
+                "file_path": "app/api/endpoints.py",
+                "start_line": 6
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_no_reserve": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "start_line": 8,
+                "name": "scrape_data",
+                "file_path": "app/api/endpoints.py",
+                "end_line": 22,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "start_line": 17,
+                "type": "function",
+                "file_path": "app/core/scraper.py",
+                "name": "scrape_static",
+                "end_line": 48
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "type": "function",
+                "start_line": 50,
+                "name": "scrape_dynamic",
+                "end_line": 85,
+                "file_path": "app/core/scraper.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "file_path": "app/api/endpoints.py",
+                "name": "<imports>",
+                "type": "imports",
+                "end_line": 4,
+                "start_line": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_3",
+              "metadata": {
+                "type": "module_level",
+                "name": "<module>",
+                "start_line": 6,
+                "file_path": "app/api/endpoints.py",
+                "end_line": 6
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_reserved": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "start_line": 8,
+                "name": "scrape_data",
+                "type": "function",
+                "end_line": 22,
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "file_path": "app/core/scraper.py",
+                "start_line": 17,
+                "type": "function",
+                "end_line": 48,
+                "name": "scrape_static"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "file_path": "app/core/scraper.py",
+                "start_line": 50,
+                "name": "scrape_dynamic",
+                "type": "function",
+                "end_line": 85
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "start_line": 1,
+                "type": "imports",
+                "name": "<imports>",
+                "file_path": "app/api/endpoints.py",
+                "end_line": 4
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_3",
+              "metadata": {
+                "name": "<module>",
+                "start_line": 6,
+                "end_line": 6,
+                "type": "module_level",
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "question_id": "WS-02",
+      "repository_name": "Web-Scraping-API",
+      "question": "What does the static scraper extract and return?",
+      "baseline": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0
+        },
+        "graph": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0
+        }
+      },
+      "runs": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "type": "function",
+                "start_line": 8,
+                "end_line": 22,
+                "file_path": "app/api/endpoints.py",
+                "name": "scrape_data"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "start_line": 17,
+                "file_path": "app/core/scraper.py",
+                "name": "scrape_static",
+                "end_line": 48,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "name": "<imports>",
+                "end_line": 4,
+                "file_path": "app/api/endpoints.py",
+                "type": "imports",
+                "start_line": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "start_line": 50,
+                "end_line": 85,
+                "type": "function",
+                "name": "scrape_dynamic",
+                "file_path": "app/core/scraper.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_3",
+              "metadata": {
+                "type": "module_level",
+                "end_line": 6,
+                "name": "<module>",
+                "file_path": "app/api/endpoints.py",
+                "start_line": 6
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "start_line": 17,
+                "type": "function",
+                "end_line": 48,
+                "file_path": "app/core/scraper.py",
+                "name": "scrape_static"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "file_path": "app/api/endpoints.py",
+                "name": "scrape_data",
+                "end_line": 22,
+                "start_line": 8,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "file_path": "app/api/endpoints.py",
+                "start_line": 1,
+                "end_line": 4,
+                "name": "<imports>",
+                "type": "imports"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "file_path": "app/core/scraper.py",
+                "start_line": 50,
+                "name": "scrape_dynamic",
+                "end_line": 85,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_6",
+              "metadata": {
+                "start_line": 12,
+                "type": "module_level",
+                "end_line": 15,
+                "file_path": "app/core/scraper.py",
+                "name": "<module>"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_no_reserve": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "type": "function",
+                "name": "scrape_static",
+                "start_line": 17,
+                "end_line": 48,
+                "file_path": "app/core/scraper.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "type": "function",
+                "start_line": 8,
+                "end_line": 22,
+                "name": "scrape_data",
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "end_line": 4,
+                "type": "imports",
+                "name": "<imports>",
+                "start_line": 1,
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "end_line": 85,
+                "type": "function",
+                "name": "scrape_dynamic",
+                "start_line": 50,
+                "file_path": "app/core/scraper.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_6",
+              "metadata": {
+                "file_path": "app/core/scraper.py",
+                "type": "module_level",
+                "end_line": 15,
+                "name": "<module>",
+                "start_line": 12
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_reserved": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "name": "scrape_static",
+                "end_line": 48,
+                "file_path": "app/core/scraper.py",
+                "start_line": 17,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "end_line": 22,
+                "name": "scrape_data",
+                "start_line": 8,
+                "file_path": "app/api/endpoints.py",
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "start_line": 1,
+                "type": "imports",
+                "file_path": "app/api/endpoints.py",
+                "end_line": 4,
+                "name": "<imports>"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "file_path": "app/core/scraper.py",
+                "start_line": 50,
+                "type": "function",
+                "end_line": 85,
+                "name": "scrape_dynamic"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_6",
+              "metadata": {
+                "end_line": 15,
+                "start_line": 12,
+                "type": "module_level",
+                "file_path": "app/core/scraper.py",
+                "name": "<module>"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "question_id": "WS-03",
+      "repository_name": "Web-Scraping-API",
+      "question": "How does scrape_static translate network/status failures versus unexpected failures?",
+      "baseline": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0
+        },
+        "graph": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0
+        }
+      },
+      "runs": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "end_line": 22,
+                "file_path": "app/api/endpoints.py",
+                "type": "function",
+                "start_line": 8,
+                "name": "scrape_data"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "file_path": "app/core/scraper.py",
+                "name": "scrape_static",
+                "end_line": 48,
+                "start_line": 17,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "start_line": 50,
+                "name": "scrape_dynamic",
+                "type": "function",
+                "end_line": 85,
+                "file_path": "app/core/scraper.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "name": "<imports>",
+                "start_line": 1,
+                "type": "imports",
+                "end_line": 4,
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_3",
+              "metadata": {
+                "end_line": 6,
+                "name": "<module>",
+                "file_path": "app/api/endpoints.py",
+                "start_line": 6,
+                "type": "module_level"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "end_line": 48,
+                "name": "scrape_static",
+                "type": "function",
+                "start_line": 17,
+                "file_path": "app/core/scraper.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "name": "scrape_data",
+                "start_line": 8,
+                "file_path": "app/api/endpoints.py",
+                "end_line": 22,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "name": "scrape_dynamic",
+                "start_line": 50,
+                "end_line": 85,
+                "file_path": "app/core/scraper.py",
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "file_path": "app/api/endpoints.py",
+                "start_line": 1,
+                "name": "<imports>",
+                "end_line": 4,
+                "type": "imports"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_3",
+              "metadata": {
+                "start_line": 6,
+                "type": "module_level",
+                "name": "<module>",
+                "end_line": 6,
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_no_reserve": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "type": "function",
+                "end_line": 48,
+                "start_line": 17,
+                "file_path": "app/core/scraper.py",
+                "name": "scrape_static"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "end_line": 22,
+                "start_line": 8,
+                "name": "scrape_data",
+                "type": "function",
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "name": "scrape_dynamic",
+                "start_line": 50,
+                "file_path": "app/core/scraper.py",
+                "type": "function",
+                "end_line": 85
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "type": "imports",
+                "file_path": "app/api/endpoints.py",
+                "start_line": 1,
+                "end_line": 4,
+                "name": "<imports>"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_3",
+              "metadata": {
+                "start_line": 6,
+                "type": "module_level",
+                "end_line": 6,
+                "file_path": "app/api/endpoints.py",
+                "name": "<module>"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_reserved": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "end_line": 48,
+                "name": "scrape_static",
+                "start_line": 17,
+                "type": "function",
+                "file_path": "app/core/scraper.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "start_line": 8,
+                "name": "scrape_data",
+                "end_line": 22,
+                "type": "function",
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "type": "function",
+                "end_line": 85,
+                "name": "scrape_dynamic",
+                "file_path": "app/core/scraper.py",
+                "start_line": 50
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "end_line": 4,
+                "name": "<imports>",
+                "start_line": 1,
+                "file_path": "app/api/endpoints.py",
+                "type": "imports"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_3",
+              "metadata": {
+                "end_line": 6,
+                "name": "<module>",
+                "start_line": 6,
+                "type": "module_level",
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "question_id": "WS-04",
+      "repository_name": "Web-Scraping-API",
+      "question": "How does the dynamic scraper load a page and determine its successful response?",
+      "baseline": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0
+        },
+        "graph": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0
+        }
+      },
+      "runs": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "type": "function",
+                "name": "scrape_dynamic",
+                "start_line": 50,
+                "end_line": 85,
+                "file_path": "app/core/scraper.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "file_path": "app/api/endpoints.py",
+                "start_line": 8,
+                "name": "scrape_data",
+                "type": "function",
+                "end_line": 22
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "name": "<imports>",
+                "type": "imports",
+                "start_line": 1,
+                "end_line": 4,
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "type": "function",
+                "name": "scrape_static",
+                "end_line": 48,
+                "file_path": "app/core/scraper.py",
+                "start_line": 17
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_6",
+              "metadata": {
+                "end_line": 15,
+                "type": "module_level",
+                "start_line": 12,
+                "file_path": "app/core/scraper.py",
+                "name": "<module>"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "start_line": 50,
+                "end_line": 85,
+                "file_path": "app/core/scraper.py",
+                "name": "scrape_dynamic",
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "file_path": "app/core/scraper.py",
+                "name": "scrape_static",
+                "end_line": 48,
+                "type": "function",
+                "start_line": 17
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "type": "function",
+                "name": "scrape_data",
+                "end_line": 22,
+                "file_path": "app/api/endpoints.py",
+                "start_line": 8
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "end_line": 4,
+                "file_path": "app/api/endpoints.py",
+                "start_line": 1,
+                "type": "imports",
+                "name": "<imports>"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_6",
+              "metadata": {
+                "file_path": "app/core/scraper.py",
+                "start_line": 12,
+                "name": "<module>",
+                "end_line": 15,
+                "type": "module_level"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_no_reserve": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "name": "scrape_dynamic",
+                "type": "function",
+                "file_path": "app/core/scraper.py",
+                "start_line": 50,
+                "end_line": 85
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "name": "scrape_static",
+                "file_path": "app/core/scraper.py",
+                "end_line": 48,
+                "start_line": 17,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "type": "function",
+                "name": "scrape_data",
+                "start_line": 8,
+                "file_path": "app/api/endpoints.py",
+                "end_line": 22
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "type": "imports",
+                "file_path": "app/api/endpoints.py",
+                "end_line": 4,
+                "name": "<imports>",
+                "start_line": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_6",
+              "metadata": {
+                "file_path": "app/core/scraper.py",
+                "end_line": 15,
+                "type": "module_level",
+                "name": "<module>",
+                "start_line": 12
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_reserved": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "start_line": 50,
+                "file_path": "app/core/scraper.py",
+                "name": "scrape_dynamic",
+                "type": "function",
+                "end_line": 85
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "file_path": "app/core/scraper.py",
+                "type": "function",
+                "end_line": 48,
+                "name": "scrape_static",
+                "start_line": 17
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "name": "scrape_data",
+                "end_line": 22,
+                "file_path": "app/api/endpoints.py",
+                "start_line": 8,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "start_line": 1,
+                "type": "imports",
+                "file_path": "app/api/endpoints.py",
+                "name": "<imports>",
+                "end_line": 4
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_6",
+              "metadata": {
+                "name": "<module>",
+                "type": "module_level",
+                "end_line": 15,
+                "start_line": 12,
+                "file_path": "app/core/scraper.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "question_id": "WS-05",
+      "repository_name": "Web-Scraping-API",
+      "question": "What dynamic-scraping errors are mapped to HTTP statuses, and is the browser always closed?",
+      "baseline": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0
+        },
+        "graph": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0
+        }
+      },
+      "runs": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "file_path": "app/core/scraper.py",
+                "start_line": 50,
+                "type": "function",
+                "end_line": 85,
+                "name": "scrape_dynamic"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "file_path": "app/core/scraper.py",
+                "end_line": 48,
+                "start_line": 17,
+                "name": "scrape_static",
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "name": "<imports>",
+                "file_path": "app/api/endpoints.py",
+                "start_line": 1,
+                "type": "imports",
+                "end_line": 4
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "name": "scrape_data",
+                "end_line": 22,
+                "type": "function",
+                "start_line": 8,
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_5",
+              "metadata": {
+                "start_line": 1,
+                "type": "imports",
+                "end_line": 10,
+                "name": "<imports>",
+                "file_path": "app/core/scraper.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "end_line": 85,
+                "file_path": "app/core/scraper.py",
+                "type": "function",
+                "start_line": 50,
+                "name": "scrape_dynamic"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "end_line": 22,
+                "start_line": 8,
+                "type": "function",
+                "name": "scrape_data",
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "file_path": "app/core/scraper.py",
+                "type": "function",
+                "end_line": 48,
+                "name": "scrape_static",
+                "start_line": 17
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "type": "imports",
+                "end_line": 4,
+                "start_line": 1,
+                "name": "<imports>",
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_5",
+              "metadata": {
+                "name": "<imports>",
+                "end_line": 10,
+                "start_line": 1,
+                "type": "imports",
+                "file_path": "app/core/scraper.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_no_reserve": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "name": "scrape_dynamic",
+                "start_line": 50,
+                "end_line": 85,
+                "file_path": "app/core/scraper.py",
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "type": "function",
+                "name": "scrape_data",
+                "end_line": 22,
+                "start_line": 8,
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "type": "function",
+                "end_line": 48,
+                "file_path": "app/core/scraper.py",
+                "start_line": 17,
+                "name": "scrape_static"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "name": "<imports>",
+                "end_line": 4,
+                "type": "imports",
+                "file_path": "app/api/endpoints.py",
+                "start_line": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_5",
+              "metadata": {
+                "start_line": 1,
+                "name": "<imports>",
+                "file_path": "app/core/scraper.py",
+                "type": "imports",
+                "end_line": 10
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_reserved": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "name": "scrape_dynamic",
+                "file_path": "app/core/scraper.py",
+                "start_line": 50,
+                "end_line": 85,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "name": "scrape_data",
+                "end_line": 22,
+                "type": "function",
+                "start_line": 8,
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "type": "function",
+                "end_line": 48,
+                "name": "scrape_static",
+                "file_path": "app/core/scraper.py",
+                "start_line": 17
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "end_line": 4,
+                "start_line": 1,
+                "file_path": "app/api/endpoints.py",
+                "type": "imports",
+                "name": "<imports>"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_5",
+              "metadata": {
+                "type": "imports",
+                "file_path": "app/core/scraper.py",
+                "start_line": 1,
+                "end_line": 10,
+                "name": "<imports>"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "question_id": "WS-06",
+      "repository_name": "Web-Scraping-API",
+      "question": "Trace the API's static scrape path from the endpoint to the response payload.",
+      "baseline": {
+        "vector": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0
+        },
+        "hybrid": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0
+        },
+        "graph": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0
+        }
+      },
+      "runs": {
+        "vector": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "file_path": "app/api/endpoints.py",
+                "end_line": 22,
+                "start_line": 8,
+                "name": "scrape_data",
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "file_path": "app/api/endpoints.py",
+                "name": "<imports>",
+                "start_line": 1,
+                "end_line": 4,
+                "type": "imports"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_3",
+              "metadata": {
+                "end_line": 6,
+                "type": "module_level",
+                "start_line": 6,
+                "file_path": "app/api/endpoints.py",
+                "name": "<module>"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "start_line": 17,
+                "file_path": "app/core/scraper.py",
+                "end_line": 48,
+                "type": "function",
+                "name": "scrape_static"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "end_line": 85,
+                "name": "scrape_dynamic",
+                "start_line": 50,
+                "file_path": "app/core/scraper.py",
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "hybrid": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "file_path": "app/api/endpoints.py",
+                "name": "scrape_data",
+                "end_line": 22,
+                "type": "function",
+                "start_line": 8
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "name": "<imports>",
+                "start_line": 1,
+                "type": "imports",
+                "end_line": 4,
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "type": "function",
+                "start_line": 17,
+                "name": "scrape_static",
+                "file_path": "app/core/scraper.py",
+                "end_line": 48
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_3",
+              "metadata": {
+                "name": "<module>",
+                "type": "module_level",
+                "end_line": 6,
+                "file_path": "app/api/endpoints.py",
+                "start_line": 6
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_5",
+              "metadata": {
+                "end_line": 10,
+                "file_path": "app/core/scraper.py",
+                "name": "<imports>",
+                "start_line": 1,
+                "type": "imports"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_no_reserve": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "name": "scrape_data",
+                "type": "function",
+                "file_path": "app/api/endpoints.py",
+                "start_line": 8,
+                "end_line": 22
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "type": "imports",
+                "file_path": "app/api/endpoints.py",
+                "end_line": 4,
+                "start_line": 1,
+                "name": "<imports>"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "type": "function",
+                "file_path": "app/core/scraper.py",
+                "end_line": 48,
+                "start_line": 17,
+                "name": "scrape_static"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_3",
+              "metadata": {
+                "file_path": "app/api/endpoints.py",
+                "name": "<module>",
+                "type": "module_level",
+                "start_line": 6,
+                "end_line": 6
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_5",
+              "metadata": {
+                "start_line": 1,
+                "type": "imports",
+                "file_path": "app/core/scraper.py",
+                "end_line": 10,
+                "name": "<imports>"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_reserved": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "end_line": 22,
+                "name": "scrape_data",
+                "start_line": 8,
+                "file_path": "app/api/endpoints.py",
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "file_path": "app/api/endpoints.py",
+                "name": "<imports>",
+                "end_line": 4,
+                "type": "imports",
+                "start_line": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "type": "function",
+                "end_line": 48,
+                "file_path": "app/core/scraper.py",
+                "name": "scrape_static",
+                "start_line": 17
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_3",
+              "metadata": {
+                "end_line": 6,
+                "type": "module_level",
+                "name": "<module>",
+                "start_line": 6,
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_5",
+              "metadata": {
+                "type": "imports",
+                "file_path": "app/core/scraper.py",
+                "end_line": 10,
+                "start_line": 1,
+                "name": "<imports>"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "question_id": "WS-07",
+      "repository_name": "Web-Scraping-API",
+      "question": "Trace the dynamic API path and identify what content it returns from the browser.",
+      "baseline": {
+        "vector": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 0.5
+        },
+        "graph": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0
+        }
+      },
+      "runs": {
+        "vector": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "start_line": 1,
+                "end_line": 4,
+                "name": "<imports>",
+                "type": "imports",
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "type": "function",
+                "start_line": 8,
+                "file_path": "app/api/endpoints.py",
+                "end_line": 22,
+                "name": "scrape_data"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "end_line": 85,
+                "name": "scrape_dynamic",
+                "start_line": 50,
+                "file_path": "app/core/scraper.py",
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_3",
+              "metadata": {
+                "file_path": "app/api/endpoints.py",
+                "start_line": 6,
+                "name": "<module>",
+                "type": "module_level",
+                "end_line": 6
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "end_line": 48,
+                "file_path": "app/core/scraper.py",
+                "start_line": 17,
+                "name": "scrape_static",
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "hybrid": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "file_path": "app/api/endpoints.py",
+                "start_line": 1,
+                "type": "imports",
+                "name": "<imports>",
+                "end_line": 4
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "name": "scrape_data",
+                "end_line": 22,
+                "file_path": "app/api/endpoints.py",
+                "start_line": 8,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "name": "scrape_static",
+                "type": "function",
+                "end_line": 48,
+                "start_line": 17,
+                "file_path": "app/core/scraper.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "end_line": 85,
+                "name": "scrape_dynamic",
+                "type": "function",
+                "start_line": 50,
+                "file_path": "app/core/scraper.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_5",
+              "metadata": {
+                "name": "<imports>",
+                "type": "imports",
+                "file_path": "app/core/scraper.py",
+                "end_line": 10,
+                "start_line": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_no_reserve": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "start_line": 1,
+                "file_path": "app/api/endpoints.py",
+                "end_line": 4,
+                "name": "<imports>",
+                "type": "imports"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "end_line": 22,
+                "name": "scrape_data",
+                "start_line": 8,
+                "type": "function",
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "type": "function",
+                "end_line": 48,
+                "start_line": 17,
+                "file_path": "app/core/scraper.py",
+                "name": "scrape_static"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "type": "function",
+                "start_line": 50,
+                "name": "scrape_dynamic",
+                "end_line": 85,
+                "file_path": "app/core/scraper.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_5",
+              "metadata": {
+                "type": "imports",
+                "end_line": 10,
+                "name": "<imports>",
+                "file_path": "app/core/scraper.py",
+                "start_line": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_reserved": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "end_line": 4,
+                "type": "imports",
+                "name": "<imports>",
+                "start_line": 1,
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "start_line": 8,
+                "name": "scrape_data",
+                "file_path": "app/api/endpoints.py",
+                "type": "function",
+                "end_line": 22
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "file_path": "app/core/scraper.py",
+                "start_line": 17,
+                "end_line": 48,
+                "type": "function",
+                "name": "scrape_static"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "end_line": 85,
+                "name": "scrape_dynamic",
+                "start_line": 50,
+                "file_path": "app/core/scraper.py",
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_5",
+              "metadata": {
+                "file_path": "app/core/scraper.py",
+                "type": "imports",
+                "name": "<imports>",
+                "start_line": 1,
+                "end_line": 10
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "question_id": "WS-08",
+      "repository_name": "Web-Scraping-API",
+      "question": "What is the behavioral difference between static and dynamic scraping in this codebase?",
+      "baseline": {
+        "vector": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0
+        },
+        "hybrid": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0
+        },
+        "graph": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0
+        }
+      },
+      "runs": {
+        "vector": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "end_line": 22,
+                "name": "scrape_data",
+                "type": "function",
+                "start_line": 8,
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "end_line": 85,
+                "name": "scrape_dynamic",
+                "start_line": 50,
+                "file_path": "app/core/scraper.py",
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "name": "<imports>",
+                "file_path": "app/api/endpoints.py",
+                "start_line": 1,
+                "end_line": 4,
+                "type": "imports"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "start_line": 17,
+                "type": "function",
+                "file_path": "app/core/scraper.py",
+                "name": "scrape_static",
+                "end_line": 48
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_3",
+              "metadata": {
+                "end_line": 6,
+                "type": "module_level",
+                "name": "<module>",
+                "start_line": 6,
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "hybrid": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "name": "scrape_data",
+                "start_line": 8,
+                "end_line": 22,
+                "type": "function",
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "start_line": 50,
+                "type": "function",
+                "file_path": "app/core/scraper.py",
+                "name": "scrape_dynamic",
+                "end_line": 85
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "end_line": 48,
+                "name": "scrape_static",
+                "start_line": 17,
+                "file_path": "app/core/scraper.py",
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "start_line": 1,
+                "end_line": 4,
+                "name": "<imports>",
+                "type": "imports",
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_3",
+              "metadata": {
+                "end_line": 6,
+                "name": "<module>",
+                "type": "module_level",
+                "start_line": 6,
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_no_reserve": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "type": "function",
+                "file_path": "app/api/endpoints.py",
+                "start_line": 8,
+                "end_line": 22,
+                "name": "scrape_data"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "name": "scrape_dynamic",
+                "end_line": 85,
+                "file_path": "app/core/scraper.py",
+                "start_line": 50,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "start_line": 17,
+                "end_line": 48,
+                "file_path": "app/core/scraper.py",
+                "type": "function",
+                "name": "scrape_static"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "file_path": "app/api/endpoints.py",
+                "type": "imports",
+                "name": "<imports>",
+                "start_line": 1,
+                "end_line": 4
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_3",
+              "metadata": {
+                "type": "module_level",
+                "start_line": 6,
+                "name": "<module>",
+                "end_line": 6,
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_reserved": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "file_path": "app/api/endpoints.py",
+                "name": "scrape_data",
+                "start_line": 8,
+                "type": "function",
+                "end_line": 22
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "file_path": "app/core/scraper.py",
+                "name": "scrape_dynamic",
+                "type": "function",
+                "end_line": 85,
+                "start_line": 50
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "file_path": "app/core/scraper.py",
+                "start_line": 17,
+                "end_line": 48,
+                "name": "scrape_static",
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "file_path": "app/api/endpoints.py",
+                "name": "<imports>",
+                "type": "imports",
+                "end_line": 4,
+                "start_line": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_3",
+              "metadata": {
+                "start_line": 6,
+                "end_line": 6,
+                "name": "<module>",
+                "file_path": "app/api/endpoints.py",
+                "type": "module_level"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "question_id": "WS-09",
+      "repository_name": "Web-Scraping-API",
+      "question": "How is the FastAPI application started when main.py is executed directly?",
+      "baseline": {
+        "vector": {
+          "precision_at_5": 0.6,
+          "recall_at_5": 1.0
+        },
+        "hybrid": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 0.6666666666666666
+        },
+        "graph": {
+          "precision_at_5": 0.4,
+          "recall_at_5": 0.6666666666666666
+        }
+      },
+      "runs": {
+        "vector": {
+          "precision_at_5": 0.6,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_3",
+              "metadata": {
+                "type": "module_level",
+                "end_line": 6,
+                "name": "<module>",
+                "file_path": "app/api/endpoints.py",
+                "start_line": 6
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_1",
+              "metadata": {
+                "start_line": 4,
+                "file_path": "main.py",
+                "name": "<module>",
+                "type": "module_level",
+                "end_line": 10
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "name": "<imports>",
+                "start_line": 1,
+                "file_path": "app/api/endpoints.py",
+                "type": "imports",
+                "end_line": 4
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_0",
+              "metadata": {
+                "type": "imports",
+                "end_line": 1,
+                "start_line": 1,
+                "file_path": "main.py",
+                "name": "<imports>"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "name": "scrape_data",
+                "start_line": 8,
+                "file_path": "app/api/endpoints.py",
+                "end_line": 22,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "hybrid": {
+          "precision_at_5": 0.6,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_3",
+              "metadata": {
+                "name": "<module>",
+                "file_path": "app/api/endpoints.py",
+                "type": "module_level",
+                "end_line": 6,
+                "start_line": 6
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_1",
+              "metadata": {
+                "end_line": 10,
+                "start_line": 4,
+                "file_path": "main.py",
+                "type": "module_level",
+                "name": "<module>"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "type": "imports",
+                "file_path": "app/api/endpoints.py",
+                "end_line": 4,
+                "name": "<imports>",
+                "start_line": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_0",
+              "metadata": {
+                "end_line": 1,
+                "type": "imports",
+                "start_line": 1,
+                "name": "<imports>",
+                "file_path": "main.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "end_line": 48,
+                "type": "function",
+                "name": "scrape_static",
+                "start_line": 17,
+                "file_path": "app/core/scraper.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_no_reserve": {
+          "precision_at_5": 0.6,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_3",
+              "metadata": {
+                "type": "module_level",
+                "start_line": 6,
+                "file_path": "app/api/endpoints.py",
+                "end_line": 6,
+                "name": "<module>"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_1",
+              "metadata": {
+                "file_path": "main.py",
+                "start_line": 4,
+                "end_line": 10,
+                "type": "module_level",
+                "name": "<module>"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "start_line": 1,
+                "end_line": 4,
+                "file_path": "app/api/endpoints.py",
+                "type": "imports",
+                "name": "<imports>"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_0",
+              "metadata": {
+                "type": "imports",
+                "name": "<imports>",
+                "start_line": 1,
+                "file_path": "main.py",
+                "end_line": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "name": "scrape_static",
+                "file_path": "app/core/scraper.py",
+                "end_line": 48,
+                "type": "function",
+                "start_line": 17
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_reserved": {
+          "precision_at_5": 0.6,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_3",
+              "metadata": {
+                "end_line": 6,
+                "start_line": 6,
+                "type": "module_level",
+                "name": "<module>",
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_1",
+              "metadata": {
+                "end_line": 10,
+                "file_path": "main.py",
+                "name": "<module>",
+                "start_line": 4,
+                "type": "module_level"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "type": "imports",
+                "start_line": 1,
+                "name": "<imports>",
+                "file_path": "app/api/endpoints.py",
+                "end_line": 4
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_0",
+              "metadata": {
+                "end_line": 1,
+                "name": "<imports>",
+                "type": "imports",
+                "start_line": 1,
+                "file_path": "main.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "type": "function",
+                "file_path": "app/core/scraper.py",
+                "name": "scrape_static",
+                "start_line": 17,
+                "end_line": 48
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "question_id": "WS-10",
+      "repository_name": "Web-Scraping-API",
+      "question": "What happens if the dynamic page has no title element?",
+      "baseline": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0
+        },
+        "graph": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0
+        }
+      },
+      "runs": {
+        "vector": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "file_path": "app/core/scraper.py",
+                "start_line": 50,
+                "end_line": 85,
+                "type": "function",
+                "name": "scrape_dynamic"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "name": "scrape_static",
+                "type": "function",
+                "end_line": 48,
+                "file_path": "app/core/scraper.py",
+                "start_line": 17
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "end_line": 4,
+                "type": "imports",
+                "file_path": "app/api/endpoints.py",
+                "name": "<imports>",
+                "start_line": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_5",
+              "metadata": {
+                "type": "imports",
+                "name": "<imports>",
+                "file_path": "app/core/scraper.py",
+                "start_line": 1,
+                "end_line": 10
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "end_line": 22,
+                "name": "scrape_data",
+                "start_line": 8,
+                "file_path": "app/api/endpoints.py",
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "hybrid": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "type": "function",
+                "end_line": 85,
+                "file_path": "app/core/scraper.py",
+                "start_line": 50,
+                "name": "scrape_dynamic"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "file_path": "app/core/scraper.py",
+                "type": "function",
+                "name": "scrape_static",
+                "start_line": 17,
+                "end_line": 48
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "start_line": 8,
+                "type": "function",
+                "file_path": "app/api/endpoints.py",
+                "end_line": 22,
+                "name": "scrape_data"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "name": "<imports>",
+                "type": "imports",
+                "end_line": 4,
+                "file_path": "app/api/endpoints.py",
+                "start_line": 1
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_1",
+              "metadata": {
+                "type": "module_level",
+                "end_line": 10,
+                "name": "<module>",
+                "start_line": 4,
+                "file_path": "main.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_no_reserve": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "file_path": "app/core/scraper.py",
+                "type": "function",
+                "name": "scrape_dynamic",
+                "start_line": 50,
+                "end_line": 85
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "end_line": 48,
+                "type": "function",
+                "start_line": 17,
+                "file_path": "app/core/scraper.py",
+                "name": "scrape_static"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "name": "scrape_data",
+                "start_line": 8,
+                "file_path": "app/api/endpoints.py",
+                "end_line": 22,
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "name": "<imports>",
+                "file_path": "app/api/endpoints.py",
+                "type": "imports",
+                "start_line": 1,
+                "end_line": 4
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_1",
+              "metadata": {
+                "type": "module_level",
+                "end_line": 10,
+                "start_line": 4,
+                "file_path": "main.py",
+                "name": "<module>"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        },
+        "graph_reserved": {
+          "precision_at_5": 0.2,
+          "recall_at_5": 1.0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "chunk_8",
+              "metadata": {
+                "start_line": 50,
+                "end_line": 85,
+                "name": "scrape_dynamic",
+                "file_path": "app/core/scraper.py",
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_7",
+              "metadata": {
+                "file_path": "app/core/scraper.py",
+                "name": "scrape_static",
+                "type": "function",
+                "start_line": 17,
+                "end_line": 48
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_4",
+              "metadata": {
+                "start_line": 8,
+                "end_line": 22,
+                "name": "scrape_data",
+                "file_path": "app/api/endpoints.py",
+                "type": "function"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_2",
+              "metadata": {
+                "type": "imports",
+                "start_line": 1,
+                "name": "<imports>",
+                "end_line": 4,
+                "file_path": "app/api/endpoints.py"
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            },
+            {
+              "chunk_id": "chunk_1",
+              "metadata": {
+                "name": "<module>",
+                "file_path": "main.py",
+                "type": "module_level",
+                "end_line": 10,
+                "start_line": 4
+              },
+              "graph_expanded": false,
+              "graph_distance": null
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

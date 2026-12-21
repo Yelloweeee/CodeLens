@@ -1,0 +1,851 @@
+{
+  "schema_version": 1,
+  "ground_truth_basis": "Questions and answers manually prepared from the checked-out source files; CodeLens retrieval and generated answers were not used.",
+  "questions": [
+    {
+      "question_id": "FL-01",
+      "repository_name": "flask",
+      "repository_id": "flask-8f5a43fbbd9b",
+      "question": "What is Flask's WSGI request lifecycle, including the exception path and guaranteed cleanup?",
+      "reference_answer": "Flask creates a request context, pushes it, and calls full_dispatch_request. An Exception escaping that call is passed to handle_exception; other BaseException values are re-raised. The response is then invoked as a WSGI application. The finally block can preserve the context for the debugger, optionally suppresses an ignored error for teardown, and always pops the context.",
+      "source_references": [
+        {
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.wsgi_app",
+          "start_line": 1592,
+          "end_line": 1616,
+          "source_excerpt": "        ctx = self.request_context(environ)\n        error: BaseException | None = None\n        try:\n            try:\n                ctx.push()\n                response = self.full_dispatch_request(ctx)\n            except Exception as e:\n                error = e\n                response = self.handle_exception(ctx, e)\n            except:\n                error = sys.exc_info()[1]\n                raise\n            return response(environ, start_response)\n        finally:\n            if \"werkzeug.debug.preserve_context\" in environ:\n                environ[\"werkzeug.debug.preserve_context\"](ctx)\n\n            if (\n                error is not None\n                and self.should_ignore_error is not None\n                and self.should_ignore_error(error)\n            ):\n                error = None\n\n            ctx.pop(error)"
+        },
+        {
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.full_dispatch_request",
+          "start_line": 992,
+          "end_line": 1019,
+          "source_excerpt": "    def full_dispatch_request(self, ctx: AppContext) -> Response:\n        \"\"\"Dispatches the request and on top of that performs request\n        pre and postprocessing as well as HTTP exception catching and\n        error handling.\n\n        .. versionadded:: 0.7\n        \"\"\"\n        if not self._got_first_request and self.should_ignore_error is not None:\n            import warnings\n\n            warnings.warn(\n                \"The 'should_ignore_error' method is deprecated and will\"\n                \" be removed in Flask 3.3. Handle errors as needed in\"\n                \" teardown handlers instead.\",\n                DeprecationWarning,\n                stacklevel=1,\n            )\n\n        self._got_first_request = True\n\n        try:\n            request_started.send(self, _async_wrapper=self.ensure_sync)\n            rv = self.preprocess_request(ctx)\n            if rv is None:\n                rv = self.dispatch_request(ctx)\n        except Exception as e:\n            rv = self.handle_user_exception(ctx, e)\n        return self.finalize_request(ctx, rv)"
+        }
+      ],
+      "expected_chunks": [
+        {
+          "chunk_id": "chunk_586",
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.wsgi_app",
+          "source_start_line": 1592,
+          "source_end_line": 1616,
+          "chunk_start_line": 1566,
+          "chunk_end_line": 1616
+        },
+        {
+          "chunk_id": "chunk_565",
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.full_dispatch_request",
+          "source_start_line": 992,
+          "source_end_line": 1019,
+          "chunk_start_line": 992,
+          "chunk_end_line": 1019
+        }
+      ]
+    },
+    {
+      "question_id": "FL-02",
+      "repository_name": "flask",
+      "repository_id": "flask-8f5a43fbbd9b",
+      "question": "When does Flask match a URL and invoke a view, and how is automatic OPTIONS handled?",
+      "reference_answer": "The context push opens the session and then matches the request URL through the URL adapter. During dispatch, a stored routing exception is raised first. If the matched rule requests automatic OPTIONS and the method is OPTIONS, Flask returns its generated OPTIONS response; otherwise it calls the endpoint's view function with the matched view arguments through ensure_sync.",
+      "source_references": [
+        {
+          "file_path": "src/flask/ctx.py",
+          "symbol": "AppContext.push",
+          "start_line": 416,
+          "end_line": 444,
+          "source_excerpt": "    def push(self) -> None:\n        \"\"\"Push this context so that it is the active context. If this is a\n        request context, calls :meth:`match_request` to perform routing with\n        the context active.\n\n        Typically, this is not used directly. Instead, use a ``with`` block\n        to manage the context.\n\n        In some situations, such as streaming or testing, the context may be\n        pushed multiple times. It will only trigger matching and signals if it\n        is not currently pushed.\n        \"\"\"\n        self._push_count += 1\n\n        if self._cv_token is not None:\n            return\n\n        self._cv_token = _cv_app.set(self)\n        appcontext_pushed.send(self.app, _async_wrapper=self.app.ensure_sync)\n\n        if self._request is not None:\n            # Open the session at the moment that the request context is available.\n            # This allows a custom open_session method to use the request context.\n            self._get_session()\n\n            # Match the request URL after loading the session, so that the\n            # session is available in custom URL converters.\n            if self.url_adapter is not None:\n                self.match_request()"
+        },
+        {
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.dispatch_request",
+          "start_line": 966,
+          "end_line": 990,
+          "source_excerpt": "    def dispatch_request(self, ctx: AppContext) -> ft.ResponseReturnValue:\n        \"\"\"Does the request dispatching.  Matches the URL and returns the\n        return value of the view or error handler.  This does not have to\n        be a response object.  In order to convert the return value to a\n        proper response object, call :func:`make_response`.\n\n        .. versionchanged:: 0.7\n           This no longer does the exception handling, this code was\n           moved to the new :meth:`full_dispatch_request`.\n        \"\"\"\n        req = ctx.request\n\n        if req.routing_exception is not None:\n            self.raise_routing_exception(req)\n        rule: Rule = req.url_rule  # type: ignore[assignment]\n        # if we provide automatic options for this URL and the\n        # request came with the OPTIONS method, reply automatically\n        if (\n            getattr(rule, \"provide_automatic_options\", False)\n            and req.method == \"OPTIONS\"\n        ):\n            return self.make_default_options_response(ctx)\n        # otherwise dispatch to the handler for that endpoint\n        view_args: dict[str, t.Any] = req.view_args  # type: ignore[assignment]\n        return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]"
+        }
+      ],
+      "expected_chunks": [
+        {
+          "chunk_id": "chunk_695",
+          "file_path": "src/flask/ctx.py",
+          "symbol": "AppContext.push",
+          "source_start_line": 416,
+          "source_end_line": 444,
+          "chunk_start_line": 416,
+          "chunk_end_line": 444
+        },
+        {
+          "chunk_id": "chunk_564",
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.dispatch_request",
+          "source_start_line": 966,
+          "source_end_line": 990,
+          "chunk_start_line": 966,
+          "chunk_end_line": 990
+        }
+      ]
+    },
+    {
+      "question_id": "FL-03",
+      "repository_name": "flask",
+      "repository_id": "flask-8f5a43fbbd9b",
+      "question": "What processing surrounds normal view dispatch in full_dispatch_request?",
+      "reference_answer": "It marks the first request as received, sends request_started, runs preprocess_request, and dispatches only if preprocessing returns None. Exceptions from this work are passed to handle_user_exception. The resulting return value or handled exception is always passed to finalize_request.",
+      "source_references": [
+        {
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.full_dispatch_request",
+          "start_line": 992,
+          "end_line": 1019,
+          "source_excerpt": "    def full_dispatch_request(self, ctx: AppContext) -> Response:\n        \"\"\"Dispatches the request and on top of that performs request\n        pre and postprocessing as well as HTTP exception catching and\n        error handling.\n\n        .. versionadded:: 0.7\n        \"\"\"\n        if not self._got_first_request and self.should_ignore_error is not None:\n            import warnings\n\n            warnings.warn(\n                \"The 'should_ignore_error' method is deprecated and will\"\n                \" be removed in Flask 3.3. Handle errors as needed in\"\n                \" teardown handlers instead.\",\n                DeprecationWarning,\n                stacklevel=1,\n            )\n\n        self._got_first_request = True\n\n        try:\n            request_started.send(self, _async_wrapper=self.ensure_sync)\n            rv = self.preprocess_request(ctx)\n            if rv is None:\n                rv = self.dispatch_request(ctx)\n        except Exception as e:\n            rv = self.handle_user_exception(ctx, e)\n        return self.finalize_request(ctx, rv)"
+        }
+      ],
+      "expected_chunks": [
+        {
+          "chunk_id": "chunk_565",
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.full_dispatch_request",
+          "source_start_line": 992,
+          "source_end_line": 1019,
+          "chunk_start_line": 992,
+          "chunk_end_line": 1019
+        }
+      ]
+    },
+    {
+      "question_id": "FL-04",
+      "repository_name": "flask",
+      "repository_id": "flask-8f5a43fbbd9b",
+      "question": "How does Flask distinguish a handled HTTP exception from an unhandled application exception?",
+      "reference_answer": "handle_user_exception forwards an HTTPException to handle_http_exception unless configured to trap it; a suitable registered handler is invoked, while no handler causes the exception to be re-raised. An exception escaping dispatch reaches handle_exception, which sends got_request_exception, re-raises when propagation is enabled, or logs it and creates an InternalServerError carrying the original exception. A 500 handler may handle that response before finalization.",
+      "source_references": [
+        {
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.handle_user_exception",
+          "start_line": 865,
+          "end_line": 895,
+          "source_excerpt": "    def handle_user_exception(\n        self, ctx: AppContext, e: Exception\n    ) -> HTTPException | ft.ResponseReturnValue:\n        \"\"\"This method is called whenever an exception occurs that\n        should be handled. A special case is :class:`~werkzeug\n        .exceptions.HTTPException` which is forwarded to the\n        :meth:`handle_http_exception` method. This function will either\n        return a response value or reraise the exception with the same\n        traceback.\n\n        .. versionchanged:: 1.0\n            Key errors raised from request data like ``form`` show the\n            bad key in debug mode rather than a generic bad request\n            message.\n\n        .. versionadded:: 0.7\n        \"\"\"\n        if isinstance(e, BadRequestKeyError) and (\n            self.debug or self.config[\"TRAP_BAD_REQUEST_ERRORS\"]\n        ):\n            e.show_exception = True\n\n        if isinstance(e, HTTPException) and not self.trap_http_exception(e):\n            return self.handle_http_exception(ctx, e)\n\n        handler = self._find_error_handler(e, ctx.request.blueprints)\n\n        if handler is None:\n            raise\n\n        return self.ensure_sync(handler)(e)  # type: ignore[no-any-return]"
+        },
+        {
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.handle_exception",
+          "start_line": 897,
+          "end_line": 948,
+          "source_excerpt": "    def handle_exception(self, ctx: AppContext, e: Exception) -> Response:\n        \"\"\"Handle an exception that did not have an error handler\n        associated with it, or that was raised from an error handler.\n        This always causes a 500 ``InternalServerError``.\n\n        Always sends the :data:`got_request_exception` signal.\n\n        If :data:`PROPAGATE_EXCEPTIONS` is ``True``, such as in debug\n        mode, the error will be re-raised so that the debugger can\n        display it. Otherwise, the original exception is logged, and\n        an :exc:`~werkzeug.exceptions.InternalServerError` is returned.\n\n        If an error handler is registered for ``InternalServerError`` or\n        ``500``, it will be used. For consistency, the handler will\n        always receive the ``InternalServerError``. The original\n        unhandled exception is available as ``e.original_exception``.\n\n        .. versionchanged:: 1.1.0\n            Always passes the ``InternalServerError`` instance to the\n            handler, setting ``original_exception`` to the unhandled\n            error.\n\n        .. versionchanged:: 1.1.0\n            ``after_request`` functions and other finalization is done\n            even for the default 500 response when there is no handler.\n\n        .. versionadded:: 0.3\n        \"\"\"\n        exc_info = sys.exc_info()\n        got_request_exception.send(self, _async_wrapper=self.ensure_sync, exception=e)\n        propagate = self.config[\"PROPAGATE_EXCEPTIONS\"]\n\n        if propagate is None:\n            propagate = self.testing or self.debug\n\n        if propagate:\n            # Re-raise if called with an active exception, otherwise\n            # raise the passed in exception.\n            if exc_info[1] is e:\n                raise\n\n            raise e\n\n        self.log_exception(ctx, exc_info)\n        server_error: InternalServerError | ft.ResponseReturnValue\n        server_error = InternalServerError(original_exception=e)\n        handler = self._find_error_handler(server_error, ctx.request.blueprints)\n\n        if handler is not None:\n            server_error = self.ensure_sync(handler)(server_error)\n\n        return self.finalize_request(ctx, server_error, from_error_handler=True)"
+        },
+        {
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.handle_http_exception",
+          "start_line": 830,
+          "end_line": 863,
+          "source_excerpt": "    def handle_http_exception(\n        self, ctx: AppContext, e: HTTPException\n    ) -> HTTPException | ft.ResponseReturnValue:\n        \"\"\"Handles an HTTP exception.  By default this will invoke the\n        registered error handlers and fall back to returning the\n        exception as response.\n\n        .. versionchanged:: 1.0.3\n            ``RoutingException``, used internally for actions such as\n             slash redirects during routing, is not passed to error\n             handlers.\n\n        .. versionchanged:: 1.0\n            Exceptions are looked up by code *and* by MRO, so\n            ``HTTPException`` subclasses can be handled with a catch-all\n            handler for the base ``HTTPException``.\n\n        .. versionadded:: 0.3\n        \"\"\"\n        # Proxy exceptions don't have error codes.  We want to always return\n        # those unchanged as errors\n        if e.code is None:\n            return e\n\n        # RoutingExceptions are used internally to trigger routing\n        # actions, such as slash redirects raising RequestRedirect. They\n        # are not raised or handled in user code.\n        if isinstance(e, RoutingException):\n            return e\n\n        handler = self._find_error_handler(e, ctx.request.blueprints)\n        if handler is None:\n            return e\n        return self.ensure_sync(handler)(e)  # type: ignore[no-any-return]"
+        }
+      ],
+      "expected_chunks": [
+        {
+          "chunk_id": "chunk_560",
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.handle_user_exception",
+          "source_start_line": 865,
+          "source_end_line": 895,
+          "chunk_start_line": 865,
+          "chunk_end_line": 895
+        },
+        {
+          "chunk_id": "chunk_561",
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.handle_exception",
+          "source_start_line": 897,
+          "source_end_line": 948,
+          "chunk_start_line": 897,
+          "chunk_end_line": 941
+        },
+        {
+          "chunk_id": "chunk_562",
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.handle_exception",
+          "source_start_line": 897,
+          "source_end_line": 948,
+          "chunk_start_line": 934,
+          "chunk_end_line": 948
+        },
+        {
+          "chunk_id": "chunk_559",
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.handle_http_exception",
+          "source_start_line": 830,
+          "source_end_line": 863,
+          "chunk_start_line": 830,
+          "chunk_end_line": 863
+        }
+      ]
+    },
+    {
+      "question_id": "FL-05",
+      "repository_name": "flask",
+      "repository_id": "flask-8f5a43fbbd9b",
+      "question": "Which view return values does Flask accept, and what happens for None or an invalid tuple?",
+      "reference_answer": "make_response accepts strings, bytes, iterators, dicts, lists, Flask Response objects, compatible Werkzeug responses, WSGI callables, and supported tuples. Two-tuples distinguish status from headers by the second value's type; three-tuples are body/status/headers. Other tuple lengths raise TypeError, as does a None body. Dicts and lists become JSON responses, while strings, bytes, and iterators are passed to the response class.",
+      "source_references": [
+        {
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.make_response",
+          "start_line": 1224,
+          "end_line": 1364,
+          "source_excerpt": "    def make_response(self, rv: ft.ResponseReturnValue) -> Response:\n        \"\"\"Convert the return value from a view function to an instance of\n        :attr:`response_class`.\n\n        :param rv: the return value from the view function. The view function\n            must return a response. Returning ``None``, or the view ending\n            without returning, is not allowed. The following types are allowed\n            for ``view_rv``:\n\n            ``str``\n                A response object is created with the string encoded to UTF-8\n                as the body.\n\n            ``bytes``\n                A response object is created with the bytes as the body.\n\n            ``dict``\n                Converted to a JSON response.\n\n            ``list``\n                Converted to a JSON response.\n\n            ``generator`` or ``iterator``\n                A generator that returns ``str`` or ``bytes`` to be\n                streamed as the response.\n\n            ``tuple``\n                Either ``(body, status, headers)``, ``(body, status)``, or\n                ``(body, headers)``, where ``body`` is any of the other types\n                allowed here, ``status`` is a string or an integer, and\n                ``headers`` is a dictionary or a list of ``(key, value)``\n                tuples. If ``body`` is a :attr:`response_class` instance,\n                ``status`` overwrites the exiting value and ``headers`` are\n                extended.\n\n            :attr:`response_class`\n                The object is returned unchanged.\n\n            other :class:`~werkzeug.wrappers.Response` class\n                The object is coerced to :attr:`response_class`.\n\n            :func:`callable`\n                The function is called as a WSGI application. The result is\n                used to create a response object.\n\n        .. versionchanged:: 2.2\n            A generator will be converted to a streaming response.\n            A list will be converted to a JSON response.\n\n        .. versionchanged:: 1.1\n            A dict will be converted to a JSON response.\n\n        .. versionchanged:: 0.9\n           Previously a tuple was interpreted as the arguments for the\n           response object.\n        \"\"\"\n\n        status: int | None = None\n        headers: HeadersValue | None = None\n\n        # unpack tuple returns\n        if isinstance(rv, tuple):\n            len_rv = len(rv)\n\n            # a 3-tuple is unpacked directly\n            if len_rv == 3:\n                rv, status, headers = rv  # type: ignore[misc]\n            # decide if a 2-tuple has status or headers\n            elif len_rv == 2:\n                if isinstance(rv[1], (Headers, dict, tuple, list)):\n                    rv, headers = rv  # pyright: ignore\n                else:\n                    rv, status = rv  # type: ignore[assignment,misc]\n            # other sized tuples are not allowed\n            else:\n                raise TypeError(\n                    \"The view function did not return a valid response tuple.\"\n                    \" The tuple must have the form (body, status, headers),\"\n                    \" (body, status), or (body, headers).\"\n                )\n\n        # the body must not be None\n        if rv is None:\n            raise TypeError(\n                f\"The view function for {request.endpoint!r} did not\"\n                \" return a valid response. The function either returned\"\n                \" None or ended without a return statement.\"\n            )\n\n        # make sure the body is an instance of the response class\n        if not isinstance(rv, self.response_class):\n            if isinstance(rv, (str, bytes, bytearray)) or isinstance(rv, cabc.Iterator):\n                # let the response class set the status and headers instead of\n                # waiting to do it manually, so that the class can handle any\n                # special logic\n                rv = self.response_class(\n                    rv,  # pyright: ignore\n                    status=status,\n                    headers=headers,  # type: ignore[arg-type]\n                )\n                status = headers = None\n            elif isinstance(rv, (dict, list)):\n                rv = self.json.response(rv)\n            elif isinstance(rv, BaseResponse) or callable(rv):\n                # evaluate a WSGI callable, or coerce a different response\n                # class to the correct type\n                try:\n                    rv = self.response_class.force_type(\n                        rv,  # type: ignore[arg-type]\n                        request.environ,\n                    )\n                except TypeError as e:\n                    raise TypeError(\n                        f\"{e}\\nThe view function did not return a valid\"\n                        \" response. The return type must be a string,\"\n                        \" dict, list, tuple with headers or status,\"\n                        \" Response instance, or WSGI callable, but it\"\n                        f\" was a {type(rv).__name__}.\"\n                    ).with_traceback(sys.exc_info()[2]) from None\n            else:\n                raise TypeError(\n                    \"The view function did not return a valid\"\n                    \" response. The return type must be a string,\"\n                    \" dict, list, tuple with headers or status,\"\n                    \" Response instance, or WSGI callable, but it was a\"\n                    f\" {type(rv).__name__}.\"\n                )\n\n        rv = t.cast(Response, rv)\n        # prefer the status if it was provided\n        if status is not None:\n            if isinstance(status, (str, bytes, bytearray)):\n                rv.status = status\n            else:\n                rv.status_code = status\n\n        # extend existing headers with provided headers\n        if headers:\n            rv.headers.update(headers)\n\n        return rv"
+        }
+      ],
+      "expected_chunks": [
+        {
+          "chunk_id": "chunk_574",
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.make_response",
+          "source_start_line": 1224,
+          "source_end_line": 1364,
+          "chunk_start_line": 1224,
+          "chunk_end_line": 1272
+        },
+        {
+          "chunk_id": "chunk_575",
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.make_response",
+          "source_start_line": 1224,
+          "source_end_line": 1364,
+          "chunk_start_line": 1267,
+          "chunk_end_line": 1315
+        },
+        {
+          "chunk_id": "chunk_576",
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.make_response",
+          "source_start_line": 1224,
+          "source_end_line": 1364,
+          "chunk_start_line": 1311,
+          "chunk_end_line": 1354
+        },
+        {
+          "chunk_id": "chunk_577",
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.make_response",
+          "source_start_line": 1224,
+          "source_end_line": 1364,
+          "chunk_start_line": 1349,
+          "chunk_end_line": 1364
+        }
+      ]
+    },
+    {
+      "question_id": "FL-06",
+      "repository_name": "flask",
+      "repository_id": "flask-8f5a43fbbd9b",
+      "question": "How does Flask finalize a normal response, including after-request callbacks and session persistence?",
+      "reference_answer": "finalize_request converts the view result with make_response, runs process_response, and sends request_finished. process_response runs context-local after-request callbacks, then blueprint and app callbacks in reverse registration order, and saves the session unless it is a null session. If response processing fails while already handling an error, finalize_request logs that secondary failure and returns the response it already has.",
+      "source_references": [
+        {
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.finalize_request",
+          "start_line": 1021,
+          "end_line": 1051,
+          "source_excerpt": "    def finalize_request(\n        self,\n        ctx: AppContext,\n        rv: ft.ResponseReturnValue | HTTPException,\n        from_error_handler: bool = False,\n    ) -> Response:\n        \"\"\"Given the return value from a view function this finalizes\n        the request by converting it into a response and invoking the\n        postprocessing functions.  This is invoked for both normal\n        request dispatching as well as error handlers.\n\n        Because this means that it might be called as a result of a\n        failure a special safe mode is available which can be enabled\n        with the `from_error_handler` flag.  If enabled, failures in\n        response processing will be logged and otherwise ignored.\n\n        :internal:\n        \"\"\"\n        response = self.make_response(rv)\n        try:\n            response = self.process_response(ctx, response)\n            request_finished.send(\n                self, _async_wrapper=self.ensure_sync, response=response\n            )\n        except Exception:\n            if not from_error_handler:\n                raise\n            self.logger.exception(\n                \"Request finalizing failed with an error while handling an error\"\n            )\n        return response"
+        },
+        {
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.process_response",
+          "start_line": 1394,
+          "end_line": 1418,
+          "source_excerpt": "    def process_response(self, ctx: AppContext, response: Response) -> Response:\n        \"\"\"Can be overridden in order to modify the response object\n        before it's sent to the WSGI server.  By default this will\n        call all the :meth:`after_request` decorated functions.\n\n        .. versionchanged:: 0.5\n           As of Flask 0.5 the functions registered for after request\n           execution are called in reverse order of registration.\n\n        :param response: a :attr:`response_class` object.\n        :return: a new response object or the same, has to be an\n                 instance of :attr:`response_class`.\n        \"\"\"\n        for func in ctx._after_request_functions:\n            response = self.ensure_sync(func)(response)\n\n        for name in chain(ctx.request.blueprints, (None,)):\n            if name in self.after_request_funcs:\n                for func in reversed(self.after_request_funcs[name]):\n                    response = self.ensure_sync(func)(response)\n\n        if not self.session_interface.is_null_session(ctx._get_session()):\n            self.session_interface.save_session(self, ctx._get_session(), response)\n\n        return response"
+        }
+      ],
+      "expected_chunks": [
+        {
+          "chunk_id": "chunk_566",
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.finalize_request",
+          "source_start_line": 1021,
+          "source_end_line": 1051,
+          "chunk_start_line": 1021,
+          "chunk_end_line": 1051
+        },
+        {
+          "chunk_id": "chunk_579",
+          "file_path": "src/flask/app.py",
+          "symbol": "Flask.process_response",
+          "source_start_line": 1394,
+          "source_end_line": 1418,
+          "chunk_start_line": 1394,
+          "chunk_end_line": 1418
+        }
+      ]
+    },
+    {
+      "question_id": "FL-07",
+      "repository_name": "flask",
+      "repository_id": "flask-8f5a43fbbd9b",
+      "question": "How does Flask's secure-cookie session interface load and save a session?",
+      "reference_answer": "It builds a URLSafeTimedSerializer from SECRET_KEY_FALLBACKS followed by the current secret key, with the configured salt, serializer, key derivation, and digest. On request it reads the named cookie, returns an empty session if absent, loads it with the permanent-session lifetime as max_age, and treats BadSignature as an empty session. Saving adds Vary: Cookie when accessed, deletes a modified empty session cookie, otherwise signs the session data and sets a cookie using configured attributes.",
+      "source_references": [
+        {
+          "file_path": "src/flask/sessions.py",
+          "symbol": "SecureCookieSessionInterface.get_signing_serializer",
+          "start_line": 303,
+          "end_line": 321,
+          "source_excerpt": "    def get_signing_serializer(self, app: Flask) -> URLSafeTimedSerializer | None:\n        if not app.secret_key:\n            return None\n\n        keys: list[str | bytes] = []\n\n        if fallbacks := app.config[\"SECRET_KEY_FALLBACKS\"]:\n            keys.extend(fallbacks)\n\n        keys.append(app.secret_key)  # itsdangerous expects current key at top\n        return URLSafeTimedSerializer(\n            keys,  # type: ignore[arg-type]\n            salt=self.salt,\n            serializer=self.serializer,\n            signer_kwargs={\n                \"key_derivation\": self.key_derivation,\n                \"digest_method\": self.digest_method,\n            },\n        )"
+        },
+        {
+          "file_path": "src/flask/sessions.py",
+          "symbol": "SecureCookieSessionInterface.open_session",
+          "start_line": 323,
+          "end_line": 335,
+          "source_excerpt": "    def open_session(self, app: Flask, request: Request) -> SecureCookieSession | None:\n        s = self.get_signing_serializer(app)\n        if s is None:\n            return None\n        val = request.cookies.get(self.get_cookie_name(app))\n        if not val:\n            return self.session_class()\n        max_age = int(app.permanent_session_lifetime.total_seconds())\n        try:\n            data = s.loads(val, max_age=max_age)\n            return self.session_class(data)\n        except BadSignature:\n            return self.session_class()"
+        },
+        {
+          "file_path": "src/flask/sessions.py",
+          "symbol": "SecureCookieSessionInterface.save_session",
+          "start_line": 337,
+          "end_line": 385,
+          "source_excerpt": "    def save_session(\n        self, app: Flask, session: SessionMixin, response: Response\n    ) -> None:\n        name = self.get_cookie_name(app)\n        domain = self.get_cookie_domain(app)\n        path = self.get_cookie_path(app)\n        secure = self.get_cookie_secure(app)\n        partitioned = self.get_cookie_partitioned(app)\n        samesite = self.get_cookie_samesite(app)\n        httponly = self.get_cookie_httponly(app)\n\n        # Add a \"Vary: Cookie\" header if the session was accessed at all.\n        if session.accessed:\n            response.vary.add(\"Cookie\")\n\n        # If the session is modified to be empty, remove the cookie.\n        # If the session is empty, return without setting the cookie.\n        if not session:\n            if session.modified:\n                response.delete_cookie(\n                    name,\n                    domain=domain,\n                    path=path,\n                    secure=secure,\n                    partitioned=partitioned,\n                    samesite=samesite,\n                    httponly=httponly,\n                )\n                response.vary.add(\"Cookie\")\n\n            return\n\n        if not self.should_set_cookie(app, session):\n            return\n\n        expires = self.get_expiration_time(app, session)\n        val = self.get_signing_serializer(app).dumps(dict(session))  # type: ignore[union-attr]\n        response.set_cookie(\n            name,\n            val,\n            expires=expires,\n            httponly=httponly,\n            domain=domain,\n            path=path,\n            secure=secure,\n            partitioned=partitioned,\n            samesite=samesite,\n        )\n        response.vary.add(\"Cookie\")"
+        }
+      ],
+      "expected_chunks": [
+        {
+          "chunk_id": "chunk_781",
+          "file_path": "src/flask/sessions.py",
+          "symbol": "SecureCookieSessionInterface.get_signing_serializer",
+          "source_start_line": 303,
+          "source_end_line": 321,
+          "chunk_start_line": 303,
+          "chunk_end_line": 321
+        },
+        {
+          "chunk_id": "chunk_782",
+          "file_path": "src/flask/sessions.py",
+          "symbol": "SecureCookieSessionInterface.open_session",
+          "source_start_line": 323,
+          "source_end_line": 335,
+          "chunk_start_line": 323,
+          "chunk_end_line": 335
+        },
+        {
+          "chunk_id": "chunk_783",
+          "file_path": "src/flask/sessions.py",
+          "symbol": "SecureCookieSessionInterface.save_session",
+          "source_start_line": 337,
+          "source_end_line": 385,
+          "chunk_start_line": 337,
+          "chunk_end_line": 385
+        }
+      ]
+    },
+    {
+      "question_id": "FL-08",
+      "repository_name": "flask",
+      "repository_id": "flask-8f5a43fbbd9b",
+      "question": "How does App.add_url_rule normalize HTTP methods and prevent endpoint view replacement?",
+      "reference_answer": "If no endpoint is given, Flask derives it from the view function. Methods come from an explicit option, the view's methods attribute, or default to GET; a string is rejected, and method names are uppercased. Required methods are added, and automatic OPTIONS is chosen from the view/config unless specified. Flask creates and adds the URL rule, then raises AssertionError if the endpoint already maps to a different view function.",
+      "source_references": [
+        {
+          "file_path": "src/flask/sansio/app.py",
+          "symbol": "App.add_url_rule",
+          "start_line": 606,
+          "end_line": 662,
+          "source_excerpt": "    def add_url_rule(\n        self,\n        rule: str,\n        endpoint: str | None = None,\n        view_func: ft.RouteCallable | None = None,\n        provide_automatic_options: bool | None = None,\n        **options: t.Any,\n    ) -> None:\n        if endpoint is None:\n            endpoint = _endpoint_from_view_func(view_func)  # type: ignore\n        options[\"endpoint\"] = endpoint\n        methods = options.pop(\"methods\", None)\n\n        # if the methods are not given and the view_func object knows its\n        # methods we can use that instead.  If neither exists, we go with\n        # a tuple of only ``GET`` as default.\n        if methods is None:\n            methods = getattr(view_func, \"methods\", None) or (\"GET\",)\n        if isinstance(methods, str):\n            raise TypeError(\n                \"Allowed methods must be a list of strings, for\"\n                ' example: @app.route(..., methods=[\"POST\"])'\n            )\n        methods = {item.upper() for item in methods}\n\n        # Methods that should always be added\n        required_methods: set[str] = set(getattr(view_func, \"required_methods\", ()))\n\n        if provide_automatic_options is None:\n            provide_automatic_options = getattr(\n                view_func, \"provide_automatic_options\", None\n            )\n\n            if provide_automatic_options is None:\n                provide_automatic_options = (\n                    \"OPTIONS\" not in methods\n                    and self.config[\"PROVIDE_AUTOMATIC_OPTIONS\"]\n                )\n\n        if provide_automatic_options:\n            required_methods.add(\"OPTIONS\")\n\n        # Add the required methods now.\n        methods |= required_methods\n\n        rule_obj = self.url_rule_class(rule, methods=methods, **options)\n        rule_obj.provide_automatic_options = provide_automatic_options  # type: ignore[attr-defined]\n\n        self.url_map.add(rule_obj)\n        if view_func is not None:\n            old_func = self.view_functions.get(endpoint)\n            if old_func is not None and old_func != view_func:\n                raise AssertionError(\n                    \"View function mapping is overwriting an existing\"\n                    f\" endpoint function: {endpoint}\"\n                )\n            self.view_functions[endpoint] = view_func"
+        }
+      ],
+      "expected_chunks": [
+        {
+          "chunk_id": "chunk_949",
+          "file_path": "src/flask/sansio/app.py",
+          "symbol": "App.add_url_rule",
+          "source_start_line": 606,
+          "source_end_line": 662,
+          "chunk_start_line": 605,
+          "chunk_end_line": 654
+        },
+        {
+          "chunk_id": "chunk_950",
+          "file_path": "src/flask/sansio/app.py",
+          "symbol": "App.add_url_rule",
+          "source_start_line": 606,
+          "source_end_line": 662,
+          "chunk_start_line": 650,
+          "chunk_end_line": 662
+        }
+      ]
+    },
+    {
+      "question_id": "FL-09",
+      "repository_name": "flask",
+      "repository_id": "flask-8f5a43fbbd9b",
+      "question": "What happens when an application registers a blueprint, including route prefixes and deferred setup?",
+      "reference_answer": "App.register_blueprint delegates to Blueprint.register. Registration chooses a qualified name and rejects a duplicate name, stores the blueprint, creates setup state, optionally adds its static route, merges blueprint callbacks on first registration, and executes deferred functions with that state. It then registers nested blueprints after composing their URL prefixes and subdomains. BlueprintSetupState.add_url_rule combines the prefix and prefixes endpoint names with the blueprint's qualified name before adding the rule to the app.",
+      "source_references": [
+        {
+          "file_path": "src/flask/sansio/app.py",
+          "symbol": "App.register_blueprint",
+          "start_line": 571,
+          "end_line": 596,
+          "source_excerpt": "    def register_blueprint(self, blueprint: Blueprint, **options: t.Any) -> None:\n        \"\"\"Register a :class:`~flask.Blueprint` on the application. Keyword\n        arguments passed to this method will override the defaults set on the\n        blueprint.\n\n        Calls the blueprint's :meth:`~flask.Blueprint.register` method after\n        recording the blueprint in the application's :attr:`blueprints`.\n\n        :param blueprint: The blueprint to register.\n        :param url_prefix: Blueprint routes will be prefixed with this.\n        :param subdomain: Blueprint routes will match on this subdomain.\n        :param url_defaults: Blueprint routes will use these default values for\n            view arguments.\n        :param options: Additional keyword arguments are passed to\n            :class:`~flask.blueprints.BlueprintSetupState`. They can be\n            accessed in :meth:`~flask.Blueprint.record` callbacks.\n\n        .. versionchanged:: 2.0.1\n            The ``name`` option can be used to change the (pre-dotted)\n            name the blueprint is registered with. This allows the same\n            blueprint to be registered multiple times with unique names\n            for ``url_for``.\n\n        .. versionadded:: 0.7\n        \"\"\"\n        blueprint.register(self, options)"
+        },
+        {
+          "file_path": "src/flask/sansio/blueprints.py",
+          "symbol": "Blueprint.register",
+          "start_line": 273,
+          "end_line": 377,
+          "source_excerpt": "    def register(self, app: App, options: dict[str, t.Any]) -> None:\n        \"\"\"Called by :meth:`Flask.register_blueprint` to register all\n        views and callbacks registered on the blueprint with the\n        application. Creates a :class:`.BlueprintSetupState` and calls\n        each :meth:`record` callback with it.\n\n        :param app: The application this blueprint is being registered\n            with.\n        :param options: Keyword arguments forwarded from\n            :meth:`~Flask.register_blueprint`.\n\n        .. versionchanged:: 2.3\n            Nested blueprints now correctly apply subdomains.\n\n        .. versionchanged:: 2.1\n            Registering the same blueprint with the same name multiple\n            times is an error.\n\n        .. versionchanged:: 2.0.1\n            Nested blueprints are registered with their dotted name.\n            This allows different blueprints with the same name to be\n            nested at different locations.\n\n        .. versionchanged:: 2.0.1\n            The ``name`` option can be used to change the (pre-dotted)\n            name the blueprint is registered with. This allows the same\n            blueprint to be registered multiple times with unique names\n            for ``url_for``.\n        \"\"\"\n        name_prefix = options.get(\"name_prefix\", \"\")\n        self_name = options.get(\"name\", self.name)\n        name = f\"{name_prefix}.{self_name}\".lstrip(\".\")\n\n        if name in app.blueprints:\n            bp_desc = \"this\" if app.blueprints[name] is self else \"a different\"\n            existing_at = f\" '{name}'\" if self_name != name else \"\"\n\n            raise ValueError(\n                f\"The name '{self_name}' is already registered for\"\n                f\" {bp_desc} blueprint{existing_at}. Use 'name=' to\"\n                f\" provide a unique name.\"\n            )\n\n        first_bp_registration = not any(bp is self for bp in app.blueprints.values())\n        first_name_registration = name not in app.blueprints\n\n        app.blueprints[name] = self\n        self._got_registered_once = True\n        state = self.make_setup_state(app, options, first_bp_registration)\n\n        if self.has_static_folder:\n            state.add_url_rule(\n                f\"{self.static_url_path}/<path:filename>\",\n                view_func=self.send_static_file,  # type: ignore[attr-defined]\n                endpoint=\"static\",\n            )\n\n        # Merge blueprint data into parent.\n        if first_bp_registration or first_name_registration:\n            self._merge_blueprint_funcs(app, name)\n\n        for deferred in self.deferred_functions:\n            deferred(state)\n\n        cli_resolved_group = options.get(\"cli_group\", self.cli_group)\n\n        if self.cli.commands:\n            if cli_resolved_group is None:\n                app.cli.commands.update(self.cli.commands)\n            elif cli_resolved_group is _sentinel:\n                self.cli.name = name\n                app.cli.add_command(self.cli)\n            else:\n                self.cli.name = cli_resolved_group\n                app.cli.add_command(self.cli)\n\n        for blueprint, bp_options in self._blueprints:\n            bp_options = bp_options.copy()\n            bp_url_prefix = bp_options.get(\"url_prefix\")\n            bp_subdomain = bp_options.get(\"subdomain\")\n\n            if bp_subdomain is None:\n                bp_subdomain = blueprint.subdomain\n\n            if state.subdomain is not None and bp_subdomain is not None:\n                bp_options[\"subdomain\"] = bp_subdomain + \".\" + state.subdomain\n            elif bp_subdomain is not None:\n                bp_options[\"subdomain\"] = bp_subdomain\n            elif state.subdomain is not None:\n                bp_options[\"subdomain\"] = state.subdomain\n\n            if bp_url_prefix is None:\n                bp_url_prefix = blueprint.url_prefix\n\n            if state.url_prefix is not None and bp_url_prefix is not None:\n                bp_options[\"url_prefix\"] = (\n                    state.url_prefix.rstrip(\"/\") + \"/\" + bp_url_prefix.lstrip(\"/\")\n                )\n            elif bp_url_prefix is not None:\n                bp_options[\"url_prefix\"] = bp_url_prefix\n            elif state.url_prefix is not None:\n                bp_options[\"url_prefix\"] = state.url_prefix\n\n            bp_options[\"name_prefix\"] = name\n            blueprint.register(app, bp_options)"
+        },
+        {
+          "file_path": "src/flask/sansio/blueprints.py",
+          "symbol": "BlueprintSetupState.add_url_rule",
+          "start_line": 87,
+          "end_line": 116,
+          "source_excerpt": "    def add_url_rule(\n        self,\n        rule: str,\n        endpoint: str | None = None,\n        view_func: ft.RouteCallable | None = None,\n        **options: t.Any,\n    ) -> None:\n        \"\"\"A helper method to register a rule (and optionally a view function)\n        to the application.  The endpoint is automatically prefixed with the\n        blueprint's name.\n        \"\"\"\n        if self.url_prefix is not None:\n            if rule:\n                rule = \"/\".join((self.url_prefix.rstrip(\"/\"), rule.lstrip(\"/\")))\n            else:\n                rule = self.url_prefix\n        options.setdefault(\"subdomain\", self.subdomain)\n        if endpoint is None:\n            endpoint = _endpoint_from_view_func(view_func)  # type: ignore\n        defaults = self.url_defaults\n        if \"defaults\" in options:\n            defaults = dict(defaults, **options.pop(\"defaults\"))\n\n        self.app.add_url_rule(\n            rule,\n            f\"{self.name_prefix}.{self.name}.{endpoint}\".lstrip(\".\"),\n            view_func,\n            defaults=defaults,\n            **options,\n        )"
+        }
+      ],
+      "expected_chunks": [
+        {
+          "chunk_id": "chunk_947",
+          "file_path": "src/flask/sansio/app.py",
+          "symbol": "App.register_blueprint",
+          "source_start_line": 571,
+          "source_end_line": 596,
+          "chunk_start_line": 570,
+          "chunk_end_line": 596
+        },
+        {
+          "chunk_id": "chunk_983",
+          "file_path": "src/flask/sansio/blueprints.py",
+          "symbol": "Blueprint.register",
+          "source_start_line": 273,
+          "source_end_line": 377,
+          "chunk_start_line": 273,
+          "chunk_end_line": 315
+        },
+        {
+          "chunk_id": "chunk_984",
+          "file_path": "src/flask/sansio/blueprints.py",
+          "symbol": "Blueprint.register",
+          "source_start_line": 273,
+          "source_end_line": 377,
+          "chunk_start_line": 309,
+          "chunk_end_line": 359
+        },
+        {
+          "chunk_id": "chunk_985",
+          "file_path": "src/flask/sansio/blueprints.py",
+          "symbol": "Blueprint.register",
+          "source_start_line": 273,
+          "source_end_line": 377,
+          "chunk_start_line": 356,
+          "chunk_end_line": 377
+        },
+        {
+          "chunk_id": "chunk_974",
+          "file_path": "src/flask/sansio/blueprints.py",
+          "symbol": "BlueprintSetupState.add_url_rule",
+          "source_start_line": 87,
+          "source_end_line": 116,
+          "chunk_start_line": 87,
+          "chunk_end_line": 116
+        }
+      ]
+    },
+    {
+      "question_id": "FL-10",
+      "repository_name": "flask",
+      "repository_id": "flask-8f5a43fbbd9b",
+      "question": "What does pushing and popping an AppContext do, including nested pushes and request teardown?",
+      "reference_answer": "push increments a nesting count and, on the first push, activates the context and sends appcontext_pushed. For a request context it opens the session and matches the request URL. pop rejects inactive or non-current contexts, decrements the count, and defers cleanup until the final pop. Cleanup invokes request teardown, closes the request, invokes app teardown, resets the context variable, sends appcontext_popped, and then raises collected teardown errors.",
+      "source_references": [
+        {
+          "file_path": "src/flask/ctx.py",
+          "symbol": "AppContext.push",
+          "start_line": 416,
+          "end_line": 444,
+          "source_excerpt": "    def push(self) -> None:\n        \"\"\"Push this context so that it is the active context. If this is a\n        request context, calls :meth:`match_request` to perform routing with\n        the context active.\n\n        Typically, this is not used directly. Instead, use a ``with`` block\n        to manage the context.\n\n        In some situations, such as streaming or testing, the context may be\n        pushed multiple times. It will only trigger matching and signals if it\n        is not currently pushed.\n        \"\"\"\n        self._push_count += 1\n\n        if self._cv_token is not None:\n            return\n\n        self._cv_token = _cv_app.set(self)\n        appcontext_pushed.send(self.app, _async_wrapper=self.app.ensure_sync)\n\n        if self._request is not None:\n            # Open the session at the moment that the request context is available.\n            # This allows a custom open_session method to use the request context.\n            self._get_session()\n\n            # Match the request URL after loading the session, so that the\n            # session is available in custom URL converters.\n            if self.url_adapter is not None:\n                self.match_request()"
+        },
+        {
+          "file_path": "src/flask/ctx.py",
+          "symbol": "AppContext.pop",
+          "start_line": 446,
+          "end_line": 504,
+          "source_excerpt": "    def pop(self, exc: BaseException | None = None) -> None:\n        \"\"\"Pop this context so that it is no longer the active context. Then\n        call teardown functions and signals.\n\n        Typically, this is not used directly. Instead, use a ``with`` block\n        to manage the context.\n\n        This context must currently be the active context, otherwise a\n        :exc:`RuntimeError` is raised. In some situations, such as streaming or\n        testing, the context may have been pushed multiple times. It will only\n        trigger cleanup once it has been popped as many times as it was pushed.\n        Until then, it will remain the active context.\n\n        :param exc: An unhandled exception that was raised while the context was\n            active. Passed to teardown functions.\n\n        .. versionchanged:: 0.9\n            Added the ``exc`` argument.\n        \"\"\"\n        if self._cv_token is None:\n            raise RuntimeError(f\"Cannot pop this context ({self!r}), it is not pushed.\")\n\n        ctx = _cv_app.get(None)\n\n        if ctx is None or self._cv_token is None:\n            raise RuntimeError(\n                f\"Cannot pop this context ({self!r}), there is no active context.\"\n            )\n\n        if ctx is not self:\n            raise RuntimeError(\n                f\"Cannot pop this context ({self!r}), it is not the active\"\n                f\" context ({ctx!r}).\"\n            )\n\n        self._push_count -= 1\n\n        if self._push_count > 0:\n            return\n\n        collect_errors = _CollectErrors()\n\n        if self._request is not None:\n            with collect_errors:\n                self.app.do_teardown_request(self, exc)\n\n            with collect_errors:\n                self._request.close()\n\n        with collect_errors:\n            self.app.do_teardown_appcontext(self, exc)\n\n        _cv_app.reset(self._cv_token)\n        self._cv_token = None\n\n        with collect_errors:\n            appcontext_popped.send(self.app, _async_wrapper=self.app.ensure_sync)\n\n        collect_errors.raise_any(\"Errors during context teardown\")"
+        }
+      ],
+      "expected_chunks": [
+        {
+          "chunk_id": "chunk_695",
+          "file_path": "src/flask/ctx.py",
+          "symbol": "AppContext.push",
+          "source_start_line": 416,
+          "source_end_line": 444,
+          "chunk_start_line": 416,
+          "chunk_end_line": 444
+        },
+        {
+          "chunk_id": "chunk_696",
+          "file_path": "src/flask/ctx.py",
+          "symbol": "AppContext.pop",
+          "source_start_line": 446,
+          "source_end_line": 504,
+          "chunk_start_line": 446,
+          "chunk_end_line": 499
+        },
+        {
+          "chunk_id": "chunk_697",
+          "file_path": "src/flask/ctx.py",
+          "symbol": "AppContext.pop",
+          "source_start_line": 446,
+          "source_end_line": 504,
+          "chunk_start_line": 491,
+          "chunk_end_line": 504
+        }
+      ]
+    },
+    {
+      "question_id": "WS-01",
+      "repository_name": "Web-Scraping-API",
+      "repository_id": "Web-Scraping-API-4ad918313e57",
+      "question": "What validation does GET /scrape perform, and what error does it return for an unsupported method?",
+      "reference_answer": "scrape_data first requires the URL to start with http:// or https://, otherwise it raises HTTPException 400 with a URL-scheme message. It dispatches case-insensitively to scrape_static or scrape_dynamic. Any other method raises HTTPException 400 stating that only static or dynamic is valid.",
+      "source_references": [
+        {
+          "file_path": "app/api/endpoints.py",
+          "symbol": "scrape_data",
+          "start_line": 8,
+          "end_line": 22,
+          "source_excerpt": "@app.get(\"/scrape\")\ndef scrape_data(url:str, method:str)->Dict[str, Any]:\n    if not url.startswith((\"http://\", \"https://\")):\n        raise HTTPException(status_code=400, detail=\"URL must start with http:// or https://\")\n    if method.lower() == \"static\":\n\n        return scrape_static(url)\n\n    elif method.lower() == \"dynamic\":\n\n        return scrape_dynamic(url)\n\n    else:\n\n        raise HTTPException(status_code=400, detail=\"Invalid method. Must be 'static' or 'dynamic'.\")"
+        }
+      ],
+      "expected_chunks": [
+        {
+          "chunk_id": "chunk_4",
+          "file_path": "app/api/endpoints.py",
+          "symbol": "scrape_data",
+          "source_start_line": 8,
+          "source_end_line": 22,
+          "chunk_start_line": 8,
+          "chunk_end_line": 22
+        }
+      ]
+    },
+    {
+      "question_id": "WS-02",
+      "repository_name": "Web-Scraping-API",
+      "repository_id": "Web-Scraping-API-4ad918313e57",
+      "question": "What does the static scraper extract and return?",
+      "reference_answer": "scrape_static performs requests.get with DEFAULT_HEADERS, raises for unsuccessful HTTP statuses, parses response.content with BeautifulSoup's html.parser, and gathers stripped non-empty text from all h2 elements. Its success object contains status, original URL, method='static', the heading count, and the headings list.",
+      "source_references": [
+        {
+          "file_path": "app/core/scraper.py",
+          "symbol": "scrape_static",
+          "start_line": 17,
+          "end_line": 40,
+          "source_excerpt": "def scrape_static(url:str)->Dict[str, Any]:\n    try:\n        response=requests.get(url, headers=DEFAULT_HEADERS)\n\n        response.raise_for_status()\n\n        soup=bs(response.content, 'html.parser')\n\n\n        \n        all_h2_tags=soup.find_all(\"h2\")\n        headings_list = []\n        for tag in all_h2_tags:\n            text = tag.text.strip()\n            if text:\n                headings_list.append(text)\n\n        return{\n            \"status\":\"success\",\n            \"url\": url,\n            \"method\": \"static\",\n            \"total_headings_found\": len(headings_list),\n            \"headings_list\": headings_list  # Returns the list of all H2 texts\n        }"
+        }
+      ],
+      "expected_chunks": [
+        {
+          "chunk_id": "chunk_7",
+          "file_path": "app/core/scraper.py",
+          "symbol": "scrape_static",
+          "source_start_line": 17,
+          "source_end_line": 40,
+          "chunk_start_line": 17,
+          "chunk_end_line": 48
+        }
+      ]
+    },
+    {
+      "question_id": "WS-03",
+      "repository_name": "Web-Scraping-API",
+      "repository_id": "Web-Scraping-API-4ad918313e57",
+      "question": "How does scrape_static translate network/status failures versus unexpected failures?",
+      "reference_answer": "A requests.exceptions.RequestException, including connection or raise_for_status failures, is converted into HTTPException 400 with a detail containing the URL and exception. Any other Exception is converted into HTTPException 500 with an unexpected-static-scraping detail.",
+      "source_references": [
+        {
+          "file_path": "app/core/scraper.py",
+          "symbol": "scrape_static",
+          "start_line": 17,
+          "end_line": 48,
+          "source_excerpt": "def scrape_static(url:str)->Dict[str, Any]:\n    try:\n        response=requests.get(url, headers=DEFAULT_HEADERS)\n\n        response.raise_for_status()\n\n        soup=bs(response.content, 'html.parser')\n\n\n        \n        all_h2_tags=soup.find_all(\"h2\")\n        headings_list = []\n        for tag in all_h2_tags:\n            text = tag.text.strip()\n            if text:\n                headings_list.append(text)\n\n        return{\n            \"status\":\"success\",\n            \"url\": url,\n            \"method\": \"static\",\n            \"total_headings_found\": len(headings_list),\n            \"headings_list\": headings_list  # Returns the list of all H2 texts\n        }\n        \n\n    except requests.exceptions.RequestException as e:\n        error_detail = f\"Failed to connect or received error status from {url}: {e}\"\n        raise HTTPException(status_code=400, detail=error_detail)\n    except Exception as e:\n        error_detail = f\"An unexpected error occurred during static scraping: {e}\"\n        raise HTTPException(status_code=500, detail=error_detail)"
+        }
+      ],
+      "expected_chunks": [
+        {
+          "chunk_id": "chunk_7",
+          "file_path": "app/core/scraper.py",
+          "symbol": "scrape_static",
+          "source_start_line": 17,
+          "source_end_line": 48,
+          "chunk_start_line": 17,
+          "chunk_end_line": 48
+        }
+      ]
+    },
+    {
+      "question_id": "WS-04",
+      "repository_name": "Web-Scraping-API",
+      "repository_id": "Web-Scraping-API-4ad918313e57",
+      "question": "How does the dynamic scraper load a page and determine its successful response?",
+      "reference_answer": "It installs a Chrome driver, configures headless-new, no-sandbox, and disable-dev-shm-usage options, creates webdriver.Chrome, sets a five-second implicit wait, and navigates to the URL. It parses driver.page_source and reads the title element's text. Success returns status, URL, method='dynamic', and page_title.",
+      "source_references": [
+        {
+          "file_path": "app/core/scraper.py",
+          "symbol": "scrape_dynamic",
+          "start_line": 50,
+          "end_line": 73,
+          "source_excerpt": "def scrape_dynamic(url:str)->Dict[str, Any]:\n    try:\n        service=Service(ChromeDriverManager().install())\n        options = Options()\n        options.add_argument(\"--headless=new\")  \n        options.add_argument(\"--no-sandbox\")\n        options.add_argument(\"--disable-dev-shm-usage\")\n        driver=webdriver.Chrome(service=service, options=options)\n\n        driver.implicitly_wait(5)\n\n        driver.get(url)\n\n        page_source=driver.page_source\n        soup=bs(page_source, 'html.parser')\n\n        title=soup.find('title').text\n        \n        return{\n            \"status\":\"success\",\n            \"url\": url,\n            \"method\": \"dynamic\",\n            \"page_title\": title\n        }"
+        }
+      ],
+      "expected_chunks": [
+        {
+          "chunk_id": "chunk_8",
+          "file_path": "app/core/scraper.py",
+          "symbol": "scrape_dynamic",
+          "source_start_line": 50,
+          "source_end_line": 73,
+          "chunk_start_line": 50,
+          "chunk_end_line": 85
+        }
+      ]
+    },
+    {
+      "question_id": "WS-05",
+      "repository_name": "Web-Scraping-API",
+      "repository_id": "Web-Scraping-API-4ad918313e57",
+      "question": "What dynamic-scraping errors are mapped to HTTP statuses, and is the browser always closed?",
+      "reference_answer": "WebDriverException becomes HTTP 500, TimeoutException becomes HTTP 408, and other exceptions become HTTP 500. The finally block calls driver.quit() when driver is truthy. However, driver is assigned only after driver-manager installation and webdriver.Chrome construction; if either fails before assignment, evaluating driver in finally can raise UnboundLocalError and mask the intended HTTPException.",
+      "source_references": [
+        {
+          "file_path": "app/core/scraper.py",
+          "symbol": "scrape_dynamic",
+          "start_line": 50,
+          "end_line": 85,
+          "source_excerpt": "def scrape_dynamic(url:str)->Dict[str, Any]:\n    try:\n        service=Service(ChromeDriverManager().install())\n        options = Options()\n        options.add_argument(\"--headless=new\")  \n        options.add_argument(\"--no-sandbox\")\n        options.add_argument(\"--disable-dev-shm-usage\")\n        driver=webdriver.Chrome(service=service, options=options)\n\n        driver.implicitly_wait(5)\n\n        driver.get(url)\n\n        page_source=driver.page_source\n        soup=bs(page_source, 'html.parser')\n\n        title=soup.find('title').text\n        \n        return{\n            \"status\":\"success\",\n            \"url\": url,\n            \"method\": \"dynamic\",\n            \"page_title\": title\n        }\n    except WebDriverException as e:\n        error_detail = f\"Selenium WebDriver error. Ensure Chrome is installed: {e}\"\n        raise HTTPException(status_code=500, detail=error_detail)\n    except TimeoutException:\n        error_detail = f\"Page load timed out for {url}.\"\n        raise HTTPException(status_code=408, detail=error_detail)\n    except Exception as e:\n        error_detail = f\"An unexpected error occurred during dynamic scraping: {e}\"\n        raise HTTPException(status_code=500, detail=error_detail)\n    finally:\n        if driver:\n            driver.quit()"
+        }
+      ],
+      "expected_chunks": [
+        {
+          "chunk_id": "chunk_8",
+          "file_path": "app/core/scraper.py",
+          "symbol": "scrape_dynamic",
+          "source_start_line": 50,
+          "source_end_line": 85,
+          "chunk_start_line": 50,
+          "chunk_end_line": 85
+        }
+      ]
+    },
+    {
+      "question_id": "WS-06",
+      "repository_name": "Web-Scraping-API",
+      "repository_id": "Web-Scraping-API-4ad918313e57",
+      "question": "Trace the API's static scrape path from the endpoint to the response payload.",
+      "reference_answer": "GET /scrape invokes scrape_data. After checking the URL scheme and method, the static branch calls scrape_static(url). That function fetches the page with DEFAULT_HEADERS, validates the HTTP response, parses HTML, extracts non-empty h2 text, and returns a success payload with the URL, static method, count, and headings list.",
+      "source_references": [
+        {
+          "file_path": "app/api/endpoints.py",
+          "symbol": "scrape_data",
+          "start_line": 8,
+          "end_line": 22,
+          "source_excerpt": "@app.get(\"/scrape\")\ndef scrape_data(url:str, method:str)->Dict[str, Any]:\n    if not url.startswith((\"http://\", \"https://\")):\n        raise HTTPException(status_code=400, detail=\"URL must start with http:// or https://\")\n    if method.lower() == \"static\":\n\n        return scrape_static(url)\n\n    elif method.lower() == \"dynamic\":\n\n        return scrape_dynamic(url)\n\n    else:\n\n        raise HTTPException(status_code=400, detail=\"Invalid method. Must be 'static' or 'dynamic'.\")"
+        },
+        {
+          "file_path": "app/core/scraper.py",
+          "symbol": "scrape_static",
+          "start_line": 17,
+          "end_line": 40,
+          "source_excerpt": "def scrape_static(url:str)->Dict[str, Any]:\n    try:\n        response=requests.get(url, headers=DEFAULT_HEADERS)\n\n        response.raise_for_status()\n\n        soup=bs(response.content, 'html.parser')\n\n\n        \n        all_h2_tags=soup.find_all(\"h2\")\n        headings_list = []\n        for tag in all_h2_tags:\n            text = tag.text.strip()\n            if text:\n                headings_list.append(text)\n\n        return{\n            \"status\":\"success\",\n            \"url\": url,\n            \"method\": \"static\",\n            \"total_headings_found\": len(headings_list),\n            \"headings_list\": headings_list  # Returns the list of all H2 texts\n        }"
+        }
+      ],
+      "expected_chunks": [
+        {
+          "chunk_id": "chunk_4",
+          "file_path": "app/api/endpoints.py",
+          "symbol": "scrape_data",
+          "source_start_line": 8,
+          "source_end_line": 22,
+          "chunk_start_line": 8,
+          "chunk_end_line": 22
+        },
+        {
+          "chunk_id": "chunk_7",
+          "file_path": "app/core/scraper.py",
+          "symbol": "scrape_static",
+          "source_start_line": 17,
+          "source_end_line": 40,
+          "chunk_start_line": 17,
+          "chunk_end_line": 48
+        }
+      ]
+    },
+    {
+      "question_id": "WS-07",
+      "repository_name": "Web-Scraping-API",
+      "repository_id": "Web-Scraping-API-4ad918313e57",
+      "question": "Trace the dynamic API path and identify what content it returns from the browser.",
+      "reference_answer": "scrape_data selects the dynamic branch when method.lower() equals dynamic, then calls scrape_dynamic(url). The scraper drives Chrome to the URL, obtains page_source, parses it, reads the title text, and returns only the successful page title along with URL, status, and method; it does not return the full page or headings.",
+      "source_references": [
+        {
+          "file_path": "app/api/endpoints.py",
+          "symbol": "scrape_data",
+          "start_line": 8,
+          "end_line": 22,
+          "source_excerpt": "@app.get(\"/scrape\")\ndef scrape_data(url:str, method:str)->Dict[str, Any]:\n    if not url.startswith((\"http://\", \"https://\")):\n        raise HTTPException(status_code=400, detail=\"URL must start with http:// or https://\")\n    if method.lower() == \"static\":\n\n        return scrape_static(url)\n\n    elif method.lower() == \"dynamic\":\n\n        return scrape_dynamic(url)\n\n    else:\n\n        raise HTTPException(status_code=400, detail=\"Invalid method. Must be 'static' or 'dynamic'.\")"
+        },
+        {
+          "file_path": "app/core/scraper.py",
+          "symbol": "scrape_dynamic",
+          "start_line": 50,
+          "end_line": 73,
+          "source_excerpt": "def scrape_dynamic(url:str)->Dict[str, Any]:\n    try:\n        service=Service(ChromeDriverManager().install())\n        options = Options()\n        options.add_argument(\"--headless=new\")  \n        options.add_argument(\"--no-sandbox\")\n        options.add_argument(\"--disable-dev-shm-usage\")\n        driver=webdriver.Chrome(service=service, options=options)\n\n        driver.implicitly_wait(5)\n\n        driver.get(url)\n\n        page_source=driver.page_source\n        soup=bs(page_source, 'html.parser')\n\n        title=soup.find('title').text\n        \n        return{\n            \"status\":\"success\",\n            \"url\": url,\n            \"method\": \"dynamic\",\n            \"page_title\": title\n        }"
+        }
+      ],
+      "expected_chunks": [
+        {
+          "chunk_id": "chunk_4",
+          "file_path": "app/api/endpoints.py",
+          "symbol": "scrape_data",
+          "source_start_line": 8,
+          "source_end_line": 22,
+          "chunk_start_line": 8,
+          "chunk_end_line": 22
+        },
+        {
+          "chunk_id": "chunk_8",
+          "file_path": "app/core/scraper.py",
+          "symbol": "scrape_dynamic",
+          "source_start_line": 50,
+          "source_end_line": 73,
+          "chunk_start_line": 50,
+          "chunk_end_line": 85
+        }
+      ]
+    },
+    {
+      "question_id": "WS-08",
+      "repository_name": "Web-Scraping-API",
+      "repository_id": "Web-Scraping-API-4ad918313e57",
+      "question": "What is the behavioral difference between static and dynamic scraping in this codebase?",
+      "reference_answer": "Static mode uses requests.get and BeautifulSoup on the HTTP response body, extracting non-empty h2 text and returning a heading count/list. Dynamic mode uses headless Selenium Chrome with an implicit wait, parses the rendered page source, and returns the page title only. Their response schemas and failure handling differ.",
+      "source_references": [
+        {
+          "file_path": "app/core/scraper.py",
+          "symbol": "scrape_static",
+          "start_line": 17,
+          "end_line": 48,
+          "source_excerpt": "def scrape_static(url:str)->Dict[str, Any]:\n    try:\n        response=requests.get(url, headers=DEFAULT_HEADERS)\n\n        response.raise_for_status()\n\n        soup=bs(response.content, 'html.parser')\n\n\n        \n        all_h2_tags=soup.find_all(\"h2\")\n        headings_list = []\n        for tag in all_h2_tags:\n            text = tag.text.strip()\n            if text:\n                headings_list.append(text)\n\n        return{\n            \"status\":\"success\",\n            \"url\": url,\n            \"method\": \"static\",\n            \"total_headings_found\": len(headings_list),\n            \"headings_list\": headings_list  # Returns the list of all H2 texts\n        }\n        \n\n    except requests.exceptions.RequestException as e:\n        error_detail = f\"Failed to connect or received error status from {url}: {e}\"\n        raise HTTPException(status_code=400, detail=error_detail)\n    except Exception as e:\n        error_detail = f\"An unexpected error occurred during static scraping: {e}\"\n        raise HTTPException(status_code=500, detail=error_detail)"
+        },
+        {
+          "file_path": "app/core/scraper.py",
+          "symbol": "scrape_dynamic",
+          "start_line": 50,
+          "end_line": 85,
+          "source_excerpt": "def scrape_dynamic(url:str)->Dict[str, Any]:\n    try:\n        service=Service(ChromeDriverManager().install())\n        options = Options()\n        options.add_argument(\"--headless=new\")  \n        options.add_argument(\"--no-sandbox\")\n        options.add_argument(\"--disable-dev-shm-usage\")\n        driver=webdriver.Chrome(service=service, options=options)\n\n        driver.implicitly_wait(5)\n\n        driver.get(url)\n\n        page_source=driver.page_source\n        soup=bs(page_source, 'html.parser')\n\n        title=soup.find('title').text\n        \n        return{\n            \"status\":\"success\",\n            \"url\": url,\n            \"method\": \"dynamic\",\n            \"page_title\": title\n        }\n    except WebDriverException as e:\n        error_detail = f\"Selenium WebDriver error. Ensure Chrome is installed: {e}\"\n        raise HTTPException(status_code=500, detail=error_detail)\n    except TimeoutException:\n        error_detail = f\"Page load timed out for {url}.\"\n        raise HTTPException(status_code=408, detail=error_detail)\n    except Exception as e:\n        error_detail = f\"An unexpected error occurred during dynamic scraping: {e}\"\n        raise HTTPException(status_code=500, detail=error_detail)\n    finally:\n        if driver:\n            driver.quit()"
+        }
+      ],
+      "expected_chunks": [
+        {
+          "chunk_id": "chunk_7",
+          "file_path": "app/core/scraper.py",
+          "symbol": "scrape_static",
+          "source_start_line": 17,
+          "source_end_line": 48,
+          "chunk_start_line": 17,
+          "chunk_end_line": 48
+        },
+        {
+          "chunk_id": "chunk_8",
+          "file_path": "app/core/scraper.py",
+          "symbol": "scrape_dynamic",
+          "source_start_line": 50,
+          "source_end_line": 85,
+          "chunk_start_line": 50,
+          "chunk_end_line": 85
+        }
+      ]
+    },
+    {
+      "question_id": "WS-09",
+      "repository_name": "Web-Scraping-API",
+      "repository_id": "Web-Scraping-API-4ad918313e57",
+      "question": "How is the FastAPI application started when main.py is executed directly?",
+      "reference_answer": "The __main__ block calls uvicorn.run with the import string app.api.endpoints:app, binds to 0.0.0.0 on port 8000, and enables reload=True. The FastAPI instance itself is declared in app/api/endpoints.py.",
+      "source_references": [
+        {
+          "file_path": "main.py",
+          "symbol": "<module>",
+          "start_line": 1,
+          "end_line": 10,
+          "source_excerpt": "import uvicorn\n\n\nif __name__ == \"__main__\":\n    uvicorn.run(\n        \"app.api.endpoints:app\", \n        host=\"0.0.0.0\", \n        port=8000, \n        reload=True\n    )"
+        },
+        {
+          "file_path": "app/api/endpoints.py",
+          "symbol": "<module>",
+          "start_line": 6,
+          "end_line": 6,
+          "source_excerpt": "app = FastAPI()"
+        }
+      ],
+      "expected_chunks": [
+        {
+          "chunk_id": "chunk_0",
+          "file_path": "main.py",
+          "symbol": "<imports>",
+          "source_start_line": 1,
+          "source_end_line": 10,
+          "chunk_start_line": 1,
+          "chunk_end_line": 1
+        },
+        {
+          "chunk_id": "chunk_1",
+          "file_path": "main.py",
+          "symbol": "<module>",
+          "source_start_line": 1,
+          "source_end_line": 10,
+          "chunk_start_line": 4,
+          "chunk_end_line": 10
+        },
+        {
+          "chunk_id": "chunk_3",
+          "file_path": "app/api/endpoints.py",
+          "symbol": "<module>",
+          "source_start_line": 6,
+          "source_end_line": 6,
+          "chunk_start_line": 6,
+          "chunk_end_line": 6
+        }
+      ]
+    },
+    {
+      "question_id": "WS-10",
+      "repository_name": "Web-Scraping-API",
+      "repository_id": "Web-Scraping-API-4ad918313e57",
+      "question": "What happens if the dynamic page has no title element?",
+      "reference_answer": "soup.find('title') returns None, so accessing .text raises AttributeError. That is caught by the general Exception handler in scrape_dynamic and converted to HTTPException 500 with an unexpected-dynamic-scraping detail. The finally block then attempts to quit the driver if it was initialized.",
+      "source_references": [
+        {
+          "file_path": "app/core/scraper.py",
+          "symbol": "scrape_dynamic",
+          "start_line": 63,
+          "end_line": 85,
+          "source_excerpt": "        page_source=driver.page_source\n        soup=bs(page_source, 'html.parser')\n\n        title=soup.find('title').text\n        \n        return{\n            \"status\":\"success\",\n            \"url\": url,\n            \"method\": \"dynamic\",\n            \"page_title\": title\n        }\n    except WebDriverException as e:\n        error_detail = f\"Selenium WebDriver error. Ensure Chrome is installed: {e}\"\n        raise HTTPException(status_code=500, detail=error_detail)\n    except TimeoutException:\n        error_detail = f\"Page load timed out for {url}.\"\n        raise HTTPException(status_code=408, detail=error_detail)\n    except Exception as e:\n        error_detail = f\"An unexpected error occurred during dynamic scraping: {e}\"\n        raise HTTPException(status_code=500, detail=error_detail)\n    finally:\n        if driver:\n            driver.quit()"
+        }
+      ],
+      "expected_chunks": [
+        {
+          "chunk_id": "chunk_8",
+          "file_path": "app/core/scraper.py",
+          "symbol": "scrape_dynamic",
+          "source_start_line": 63,
+          "source_end_line": 85,
+          "chunk_start_line": 50,
+          "chunk_end_line": 85
+        }
+      ]
+    }
+  ]
+}

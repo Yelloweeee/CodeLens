@@ -32,12 +32,141 @@ except ImportError:
     def count_tokens(text: str) -> int:
         return len(text) // CHARS_PER_TOKEN
 
+#helper functions
+def extract_signature(node):
+
+    if not isinstance(
+        node,
+        (ast.FunctionDef, ast.AsyncFunctionDef)
+    ):
+        return ""
+
+    prefix = (
+        "async def"
+        if isinstance(node, ast.AsyncFunctionDef)
+        else "def"
+    )
+
+    signature = (
+        f"{prefix} {node.name}"
+        f"({ast.unparse(node.args)})"
+    )
+
+    if node.returns:
+        signature += f" -> {ast.unparse(node.returns)}"
+
+    return signature
+
+def extract_calls(node):
+
+    calls = []
+
+    class CallVisitor(ast.NodeVisitor):
+
+        def visit_Call(self, call_node):
+
+            call_name = ast.unparse(call_node.func)
+
+            calls.append(call_name)
+
+            self.generic_visit(call_node)
+
+        def visit_FunctionDef(self, child):
+            pass
+
+        def visit_AsyncFunctionDef(self, child):
+            pass
+
+        def visit_ClassDef(self, child):
+            pass
+
+        def visit_Lambda(self, child):
+            pass
+
+    visitor = CallVisitor()
+
+    for statement in node.body:
+        visitor.visit(statement)
+
+    return list(dict.fromkeys(calls))
+
+def extract_imports(node):
+
+    imports = []
+
+    class ImportVisitor(ast.NodeVisitor):
+
+        def visit_Import(self, child):
+            imports.append(ast.unparse(child))
+
+        def visit_ImportFrom(self, child):
+            imports.append(ast.unparse(child))
+
+        def visit_FunctionDef(self, child):
+            pass
+
+        def visit_AsyncFunctionDef(self, child):
+            pass
+
+        def visit_ClassDef(self, child):
+            pass
+
+    visitor = ImportVisitor()
+
+    for statement in node.body:
+        visitor.visit(statement)
+
+    return list(dict.fromkeys(imports))
+
+def extract_symbol_metadata(
+    node,
+    qualified_name,
+    parent_class=None
+):
+
+    is_function = isinstance(
+        node,
+        (ast.FunctionDef, ast.AsyncFunctionDef)
+    )
+
+    return {
+        "symbol_name": node.name,
+
+        "qualified_name": qualified_name,
+
+        "parent_class": parent_class,
+
+        "signature": (
+            extract_signature(node)
+            if is_function
+            else ""
+        ),
+
+        "docstring": ast.get_docstring(node) or "",
+
+        "calls": (
+            extract_calls(node)
+            if is_function
+            else []
+        ),
+
+        "local_imports": extract_imports(node),
+
+        "symbol_start_line": min(
+            [node.lineno] +
+            [d.lineno for d in node.decorator_list]
+        ),
+
+        "symbol_end_line": node.end_lineno
+    }
+
 
 # --------------------------------------------------
 # Main parser
 # --------------------------------------------------
 
 def parse_python_file(
+        
     file_path: Path,
     repo_path: Path,
 ) -> list[dict]:
@@ -106,6 +235,7 @@ def parse_python_file(
         return fallback_parser()
 
     chunks = []
+    file_imports = extract_imports(tree)
 
     # --------------------------------------------------
     # Source extraction
@@ -226,6 +356,7 @@ def parse_python_file(
         code,
         parent_class=None,
         imports_context="",
+        metadata=None,
     ):
 
         if not code or not code.strip():
@@ -248,6 +379,14 @@ def parse_python_file(
             "code": code,
 
         }
+
+        if metadata:
+            chunk.update(metadata)
+
+        chunk["imports"] = list(dict.fromkeys(
+            file_imports +
+            chunk.get("local_imports", [])
+        ))        
 
         # Imports are available as retrieval context
         embedding_text = code

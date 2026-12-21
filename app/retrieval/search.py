@@ -33,21 +33,23 @@ class CodeRetriever:
         if not results["documents"]:
             return retrieved_chunks
 
+        ids = results.get("ids", [[]])[0]
         documents = results["documents"][0]
         metadatas = results["metadatas"][0]
         distances = results["distances"][0]
 
-        for document, metadata, distance in zip(
+        for index, (document, metadata, distance) in enumerate(zip(
             documents,
             metadatas,
             distances,
-        ):
-            retrieved_chunks.append(
-                {
-                    "code": document,
-                    "metadata": metadata,
-                    "distance": distance,
-                }
-            )
+        )):
+            chunk = {
+                "code": document,
+                "metadata": metadata,
+                "distance": distance,
+            }
+            if index < len(ids) and ids[index]:
+                chunk["chunk_id"] = str(ids[index])
+            retrieved_chunks.append(chunk)
 
         return retrieved_chunks
