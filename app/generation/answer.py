@@ -19,6 +19,8 @@ TRUNCATED_FINISH_REASONS = {
     "max_output_tokens",
     "token_limit",
 }
+ANSWER_TOKEN_LIMITS = (1500, 4096)
+REWRITE_TOKEN_LIMIT = 1024
 
 
 class AnswerGenerationError(RuntimeError):
@@ -64,6 +66,55 @@ CONTEXT_REFERENCE_RE = re.compile(
     r"second|first|same|above|mentioned|earlier)\b",
     re.IGNORECASE,
 )
+CURRENT_REPOSITORY_RE = re.compile(
+    r"\bthis\s+(?:repository|repo|codebase|project)\b",
+    re.IGNORECASE,
+)
+OVERVIEW_REFERENCE_RE = re.compile(
+    r"\b(?:most important|main|core|key)\s+(?:parts?|components?|modules?|features?)"
+    r"\s+of\s+this(?=[?.!]*$)",
+    re.IGNORECASE,
+)
+ORDINAL_REFERENCE_RE = re.compile(r"\b(first|second|third)\b", re.IGNORECASE)
+NUMBERED_SYMBOL_RE = re.compile(
+    r"^[ \t]*(#{1,6}[ \t]+)?([1-3])[.)][ \t]+[^`\n]*"
+    r"`([A-Za-z_]\w*(?:\.\w+)*)(?:\(\))?`",
+    re.MULTILINE,
+)
+CODE_REFERENCE_RE = re.compile(r"(?<!`)`([\w./-]+)(?:\(\))?`(?!`)")
+REWRITE_JSON_FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.I | re.S)
+
+
+def _follow_up_query(text: str, conversation_history: list[dict]) -> str | None:
+    answers = [
+        message["content"]
+        for message in reversed(conversation_history[-12:])
+        if message.get("role") == "assistant" and isinstance(message.get("content"), str)
+    ]
+    ordinal = ORDINAL_REFERENCE_RE.search(text)
+    if ordinal:
+        number = {"first": "1", "second": "2", "third": "3"}[ordinal[0].lower()]
+        for answer in answers:
+            matches = NUMBERED_SYMBOL_RE.findall(answer)
+            headings = [(index, symbol) for heading, index, symbol in matches if heading]
+            entries = headings or [(index, symbol) for _, index, symbol in matches]
+            symbols = dict(entries)
+            if (
+                len(symbols) == len(entries)
+                and len(symbols) > 1
+                and "1" in symbols
+                and number in symbols
+            ):
+                return f"{text}\nReferenced symbol: {symbols[number]}"
+
+    for answer in answers:
+        references = dict.fromkeys(
+            name for name in CODE_REFERENCE_RE.findall(answer)
+            if "/" in name or "." in name or "_" in name
+        )
+        if references:
+            return f"{text}\nRecent code references: {', '.join(list(references)[:12])}"
+    return None
 
 
 def resolve_retrieval_query(
@@ -78,14 +129,35 @@ def resolve_retrieval_query(
             "clarification": "Which repository symbol or file should I explain?",
         }
 
-    history = _history_text(conversation_history)
-    has_reference = bool(CONTEXT_REFERENCE_RE.search(text))
+    remaining_text, repository_references = CURRENT_REPOSITORY_RE.subn("", text)
+    has_reference = bool(CONTEXT_REFERENCE_RE.search(remaining_text))
+    if repository_references and not has_reference:
+        return {
+            "rewritten_query": text,
+            "needs_clarification": False,
+            "clarification": "",
+        }
+
+    overview_fallback = None
+    overview_reference = OVERVIEW_REFERENCE_RE.search(text)
+    if overview_reference and not CONTEXT_REFERENCE_RE.search(
+        CURRENT_REPOSITORY_RE.sub("", text[:overview_reference.start()])
+    ):
+        overview_query = OVERVIEW_REFERENCE_RE.sub(r"\g<0> repository", text)
+        overview_fallback = {
+            "rewritten_query": overview_query,
+            "needs_clarification": False,
+            "clarification": "",
+        }
+
     explicit_file_or_symbol = bool(
         re.search(r"(?:^|[\s`\"'])[^ \n]+(?:\.py|::|\.[A-Za-z_][\w]*)", text)
         or re.search(r"\b(?:class|function|method|file)\s+[A-Za-z_][\w.]*", text, re.I)
     )
 
     if not conversation_history:
+        if overview_fallback:
+            return overview_fallback
         if has_reference:
             return {
                 "rewritten_query": text,
@@ -123,12 +195,15 @@ Rules:
 3. Do not invent symbols or repository details.
 4. Keep the user's original intent.
 5. If the antecedent is ambiguous or cannot be resolved reliably, do not guess.
+   A repository overview can refer to the repository selected for this chat.
+   Use the previous substantive answer for short follow-ups. For ordinals such as
+   "second", use the relevant numbered list. Clarification replies are not antecedents.
 6. Return a JSON object only:
    {{"standalone_query":"...", "needs_clarification":false, "clarification":""}}
 7. For a clarification, return the original intent in no standalone query and provide a concise clarification question.
 
 Recent conversation:
-{history}
+{_history_text(conversation_history)}
 
 Current question:
 {text}
@@ -141,15 +216,22 @@ Current question:
                 {"role": "user", "content": prompt},
             ],
             temperature=0,
-            max_tokens=120,
+            max_tokens=REWRITE_TOKEN_LIMIT,
         )
         raw = (response.choices[0].message.content or "").strip()
+        fenced_json = REWRITE_JSON_FENCE_RE.fullmatch(raw)
+        if fenced_json:
+            raw = fenced_json[1]
         parsed = json.loads(raw)
         rewritten = str(
             parsed.get("standalone_query", "")
         ).strip()
         needs_clarification = bool(parsed.get("needs_clarification", False))
         clarification = str(parsed.get("clarification", "")).strip()
+        if overview_fallback and (
+            needs_clarification or not rewritten or rewritten == text
+        ):
+            return overview_fallback
         if needs_clarification:
             return {
                 "rewritten_query": "",
@@ -162,7 +244,16 @@ Current question:
             "clarification": "",
         }
     except Exception:
+        if overview_fallback:
+            return overview_fallback
         if has_reference:
+            contextual_query = _follow_up_query(text, conversation_history)
+            if contextual_query:
+                return {
+                    "rewritten_query": contextual_query,
+                    "needs_clarification": False,
+                    "clarification": "",
+                }
             return {
                 "rewritten_query": text,
                 "needs_clarification": True,
@@ -239,39 +330,40 @@ User question:
 {question}
 """
 
-    response = _client().chat.completions.create(
-        model=MODEL_NAME,
-        messages=[
-            {
-                "role": "system",
-                "content": (
-                    "You answer questions about source code "
-                    "using retrieved repository context."
-                ),
-            },
-            {
-                "role": "user",
-                "content": prompt,
-            },
-        ],
-        temperature=0.2,
-        max_tokens=1500,
-    )
-
-    if not response.choices:
-        raise AnswerGenerationError("Answer model returned no response choices.")
-
-    choice = response.choices[0]
-    finish_reason = str(getattr(choice, "finish_reason", "") or "").casefold()
-    if finish_reason in TRUNCATED_FINISH_REASONS:
-        raise AnswerGenerationError(
-            "Answer model response was truncated "
-            f"(finish_reason={finish_reason})."
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "You answer questions about source code "
+                "using retrieved repository context."
+            ),
+        },
+        {"role": "user", "content": prompt},
+    ]
+    completions = _client().chat.completions
+    for limit in ANSWER_TOKEN_LIMITS:
+        response = completions.create(
+            model=MODEL_NAME,
+            messages=messages,
+            temperature=0.2,
+            max_tokens=limit,
         )
 
-    answer = choice.message.content
-    if not isinstance(answer, str) or not answer.strip():
-        raise AnswerGenerationError("Answer model returned an empty response.")
+        if not response.choices:
+            raise AnswerGenerationError("Answer model returned no response choices.")
 
-    return answer
+        choice = response.choices[0]
+        finish_reason = str(getattr(choice, "finish_reason", "") or "").casefold()
+        if finish_reason in TRUNCATED_FINISH_REASONS:
+            continue
+
+        answer = choice.message.content
+        if not isinstance(answer, str) or not answer.strip():
+            raise AnswerGenerationError("Answer model returned an empty response.")
+        return answer
+
+    raise AnswerGenerationError(
+        f"The answer hit the model's output limit twice (finish_reason={finish_reason}). "
+        "Try asking a narrower question."
+    )
 

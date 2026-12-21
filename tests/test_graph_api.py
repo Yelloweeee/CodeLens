@@ -1,6 +1,21 @@
 from app import main as api
 from app.analysis.call_graph import CallGraph
+from app.analysis.repository_index import save_registry
 from app.analysis.symbol_index import SymbolIndex
+
+
+def test_repository_list_excludes_deleted_checkout(tmp_path, monkeypatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    canonical = {"name": "sample", "repository_id": "sample-id"}
+    legacy = {"name": "legacy", "repository_id": "legacy-id"}
+    deleted = {"name": "deleted", "repository_id": "deleted-id"}
+    save_registry({"repositories": [canonical, legacy, deleted]})
+    data_dir = tmp_path / "data"
+    (data_dir / "sample-id").mkdir()
+    (data_dir / "legacy").mkdir()
+    (data_dir / ".indices" / "deleted-id").mkdir()
+
+    assert api.repositories() == {"repositories": [canonical, legacy]}
 
 
 def test_graph_endpoint_returns_ids_matching_edge_endpoints(

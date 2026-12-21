@@ -21,17 +21,17 @@ def _empty_choices_response():
 
 
 class FakeCompletions:
-    def __init__(self, response):
-        self.response = response
-        self.calls = 0
+    def __init__(self, responses):
+        self.responses = iter(responses)
+        self.calls = []
 
     def create(self, **kwargs):
-        self.calls += 1
-        return self.response
+        self.calls.append(kwargs)
+        return next(self.responses)
 
 
-def _install_client(monkeypatch, response):
-    completions = FakeCompletions(response)
+def _install_client(monkeypatch, *responses):
+    completions = FakeCompletions(responses)
     client = SimpleNamespace(
         chat=SimpleNamespace(
             completions=completions,
@@ -42,7 +42,7 @@ def _install_client(monkeypatch, response):
 
 
 def test_generate_answer_returns_successful_content(monkeypatch):
-    _install_client(monkeypatch, _response(" grounded answer "))
+    completions = _install_client(monkeypatch, _response(" grounded answer "))
 
     answer = answer_module.generate_answer(
         "What does this do?",
@@ -50,6 +50,7 @@ def test_generate_answer_returns_successful_content(monkeypatch):
     )
 
     assert answer == " grounded answer "
+    assert [call["max_tokens"] for call in completions.calls] == [1500]
 
 
 @pytest.mark.parametrize("content", [None, "", "   "])
@@ -65,7 +66,7 @@ def test_generate_answer_rejects_empty_response(monkeypatch, content):
             [{"code": "def f(): pass", "metadata": {}}],
         )
 
-    assert completions.calls == 1
+    assert len(completions.calls) == 1
 
 
 def test_generate_answer_rejects_missing_response_choices(monkeypatch):
@@ -80,23 +81,41 @@ def test_generate_answer_rejects_missing_response_choices(monkeypatch):
             [{"code": "def f(): pass", "metadata": {}}],
         )
 
-    assert completions.calls == 1
+    assert len(completions.calls) == 1
+
+
+@pytest.mark.parametrize("partial_answer", [None, "partial answer"])
+def test_generate_answer_retries_with_a_larger_budget(monkeypatch, partial_answer):
+    completions = _install_client(
+        monkeypatch,
+        _response(partial_answer, "length"),
+        _response("complete answer"),
+    )
+
+    assert answer_module.generate_answer(
+        "What does this do?",
+        [{"code": "def f(): pass", "metadata": {}}],
+    ) == "complete answer"
+
+    assert [call["max_tokens"] for call in completions.calls] == [1500, 4096]
+    assert completions.calls[0]["messages"] == completions.calls[1]["messages"]
 
 
 @pytest.mark.parametrize("finish_reason", ["length", "max_tokens"])
-def test_generate_answer_rejects_truncated_response(monkeypatch, finish_reason):
+def test_generate_answer_rejects_truncated_retry(monkeypatch, finish_reason):
     completions = _install_client(
         monkeypatch,
         _response("partial answer", finish_reason),
+        _response("another partial answer", finish_reason),
     )
 
     with pytest.raises(
         answer_module.AnswerGenerationError,
-        match=f"truncated.*{finish_reason}",
+        match=f"output limit twice.*{finish_reason}",
     ):
         answer_module.generate_answer(
             "What does this do?",
             [{"code": "def f(): pass", "metadata": {}}],
         )
 
-    assert completions.calls == 1
+    assert len(completions.calls) == 2
